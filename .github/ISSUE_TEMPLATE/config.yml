@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "💬 自由讨论与日常围观 / Open Discussions"
+    url: https://github.com/haonan-ai/spare-tokens/discussions
+    about: "不确定算不算具体工具需求、或者想聊聊全自主 AI 员工是怎么搭的，欢迎来 Discussions。"

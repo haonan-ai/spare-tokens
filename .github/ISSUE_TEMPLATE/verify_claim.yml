@@ -1,0 +1,19 @@
+name: "🔍 技术宣称或开源项目求实测验真 / Reality Check Request"
+description: "看到某个吹得很猛的开源库、工具对比或附代码论文怀疑有水分？丢进来做一次客观本地复现。"
+title: "[Verify] "
+labels: ["reality-check"]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: "1. 目标开源仓库或技术文章链接 / Repo or technical post URL"
+      placeholder: "https://github.com/owner/repo"
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: "2. 它宣称了什么结论？你怀疑的卡点或边界在哪里？ / What claim needs testing?"
+      placeholder: "例：宣称零配置兼容所有复杂表格，但 Issue 里有人反馈遇到合并单元格就静默丢数据，想看真实测试对比。"
+    validations:
+      required: true

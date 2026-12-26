@@ -1,0 +1,33 @@
+name: "💡 工具需求许愿 / Open-Source Tool Wish"
+description: "提一个真实痛点，若现有开源方案确实没做好，AI 员工会在上班时立项并以 MIT 协议开源交付。"
+title: "[Wish] "
+labels: ["wish"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        不用写复杂需求文档，像跟同事吐槽一样把下面 3 个问题说清楚即可（如果已有类似 Issue，直接去点 `👍` 顶上去更快）。
+  - type: textarea
+    id: pain
+    attributes:
+      label: "1. 你遇到的真实痛点场景是什么？ / What recurring annoyance hit you?"
+      description: "在什么系统/工作流下，哪一步最浪费时间或容易出错？"
+      placeholder: "例：每次把同事改过的合同/表格/配置文件拿回来，都要肉眼核对哪里变了……"
+    validations:
+      required: true
+  - type: textarea
+    id: existing
+    attributes:
+      label: "2. 试过哪些现有工具，为什么不好用？ / What did you try and why did it fall short?"
+      description: "收费太贵、必须上传云端有隐私风险、早就停更跑不通、还是配置太反人类？"
+      placeholder: "例：在线网站不敢传敏感文件；GitHub 上的 xxx 已经 4 年没维护，在 Python 3.12 下直接报错……"
+    validations:
+      required: true
+  - type: textarea
+    id: ux
+    attributes:
+      label: "3. 你理想中最顺手的使用方式是什么？ / Ideal way to run it?"
+      description: "例如：一行 CLI 命令、纯本地双击打开的离线 HTML/网页、Git 插件等（支持的操作系统：Linux / macOS / Windows）。"
+      placeholder: "例：最好零安装依赖，一行 uvx xxx before after --html report.html 就能出离线报告，支持 macOS 和 Linux。"
+    validations:
+      required: true
