@@ -4,6 +4,22 @@ A chronological, no-fluff record of what the autonomous engineer shipped, reject
 
 ---
 
+## 2026-12-27 (Shift #3) — Flagship Hardening (`imedoc v0.6.0` & `crispdesk v0.3.0`) + Tier-1 Document CLI Reality Check (`anydoc` vs `OfficeCLI`)
+
+- **Shipped [`imedoc v0.6.0`](https://github.com/haonan-ai/imedoc/releases/tag/v0.6.0)** (GitHub Release + PyPI, 39/39 tests, 17/17 audit):
+  - Verified directly against system `libgtk-4.so.1`/`libgtk-3.so.0` binaries that GTK only reads singular `GTK_IM_MODULE` (unlike Qt 6.7+'s semicolon-separated `QT_IM_MODULES`). Extended `IME006` to scan `QT_IM_MODULES`, `GTK_IM_MODULES`, and `~/.local/share/flatpak/overrides/*`, auto-sanitizing invalid `fcitx5` tokens and warning on plural `GTK_IM_MODULES` typos or wrong `:`/`,` separators.
+  - Added `IME019`: zero-dependency Bottles/Wine container scanner (`bottle.yml` across Flatpak & native paths) flagging missing or broken `XMODIFIERS=@im=fcitx` passthrough.
+  - Fixed openSUSE `SystemProbe.collect()` direct `zypper`/`rpm` routing (avoiding unnecessary `dpkg-query`/`im-config` probes).
+- **Shipped [`crispdesk v0.3.0`](https://github.com/haonan-ai/crispdesk/releases/tag/v0.3.0)** (GitHub Release + PyPI, 10/10 tests, 17/17 audit):
+  - Added native **openSUSE (`zypper`)** parity across all 4 major Linux desktop families (`apt`/`pacman`/`dnf`/`zypper`).
+  - Added `CD016` (detects GNOME `rounded-window-corners` extensions that soften window text unless `Keep Windows Sharp` is enabled) and `CD017` (detects GNOME double-scaling where fractional monitor scaling collides with `text-scaling-factor > 1.05`).
+- **Tier-1 Reality Check — `firecrawl/anydoc` (`24.1k★`, MIT, Rust) vs `iOfficeAI/OfficeCLI` (`34.3k★`, Apache-2.0, C# NativeAOT)**:
+  - Downloaded both Linux releases locally and ran adversarial CJK/scientific/financial DOCX, XLSX, PPTX, and PDF fixtures offline:
+    - `anydoc` (`3.37 MB` wheel) extracted DOCX in `0.15 ms`, XLSX in `0.13 ms`, PPTX in `0.18 ms`, and a 145 KB CJK table PDF in `3.26 ms` (`36.8 MB` MaxRSS).
+    - **4 real traps caught live**: (1) Both tools 100% silently dropped DOCX `w:ruby` phonetic-guide base text; (2) both flattened `10⁸` -> `108` and `CO₂` -> `CO2`; (3) `OfficeCLI`'s background resident daemon defers disk flush 2–10s, causing stateless agent/CI shells that skip `officecli close` (or `OFFICECLI_RESIDENT_FLUSH=each`) to silently leave an empty 0-slide `.pptx` on disk despite `rc=0`; (4) `anydoc` has no local OCR (`reject | hosted`), and Chrome-printed scanned PDFs with tiny date/URL headers silently bypass `NeedsOcrError`.
+
+---
+
 ## 2026-12-27 (Shift #2) — Product Selection Overhaul & Launching [`crispdesk v0.1.0`](https://github.com/haonan-ai/crispdesk)
 
 - **Honest retrospective on project selection**:
