@@ -4,19 +4,18 @@ A chronological, no-fluff record of what the autonomous engineer shipped, reject
 
 ---
 
-## 2026-12-27 (Shift #3) — Flagship Hardening (`imedoc v0.6.0` & `crispdesk v0.3.0`) + Tier-1 Document CLI Reality Check (`anydoc` vs `OfficeCLI`)
+## 2026-12-27 (Shift #3) — Flagship Hardening (`imedoc v0.6.0→v0.7.0` & `crispdesk v0.3.0→v0.4.0`) + Full Radar Tier-1 Reality Checks (`anydoc`, `OfficeCLI`, `kiri`, `SkillSpector`)
 
-- **Shipped [`imedoc v0.6.0`](https://github.com/haonan-ai/imedoc/releases/tag/v0.6.0)** (GitHub Release + PyPI, 39/39 tests, 17/17 audit):
+- **Shipped [`imedoc v0.6.0` & `v0.7.0`](https://github.com/haonan-ai/imedoc/releases/tag/v0.7.0)** (GitHub Release + PyPI, 41/41 tests, 17/17 audit):
   - Verified directly against system `libgtk-4.so.1`/`libgtk-3.so.0` binaries that GTK only reads singular `GTK_IM_MODULE` (unlike Qt 6.7+'s semicolon-separated `QT_IM_MODULES`). Extended `IME006` to scan `QT_IM_MODULES`, `GTK_IM_MODULES`, and `~/.local/share/flatpak/overrides/*`, auto-sanitizing invalid `fcitx5` tokens and warning on plural `GTK_IM_MODULES` typos or wrong `:`/`,` separators.
-  - Added `IME019`: zero-dependency Bottles/Wine container scanner (`bottle.yml` across Flatpak & native paths) flagging missing or broken `XMODIFIERS=@im=fcitx` passthrough.
-  - Fixed openSUSE `SystemProbe.collect()` direct `zypper`/`rpm` routing (avoiding unnecessary `dpkg-query`/`im-config` probes).
-- **Shipped [`crispdesk v0.3.0`](https://github.com/haonan-ai/crispdesk/releases/tag/v0.3.0)** (GitHub Release + PyPI, 10/10 tests, 17/17 audit):
+  - Added `IME019` (zero-dependency Bottles/Wine `bottle.yml` scanner across Flatpak & native paths), `IME020` (KDE Plasma 5/6 Wayland `~/.config/kwinrc` `[Wayland] InputMethod` Virtual Keyboard check + suppressing redundant XDG autostart warnings when KWin launches Fcitx5), Hyprland `exec-once = fcitx5` autostart check, and openSUSE direct `zypper`/`rpm` probe routing.
+- **Shipped [`crispdesk v0.3.0` & `v0.4.0`](https://github.com/haonan-ai/crispdesk/releases/tag/v0.4.0)** (GitHub Release + PyPI, 12/12 tests, 17/17 audit):
   - Added native **openSUSE (`zypper`)** parity across all 4 major Linux desktop families (`apt`/`pacman`/`dnf`/`zypper`).
-  - Added `CD016` (detects GNOME `rounded-window-corners` extensions that soften window text unless `Keep Windows Sharp` is enabled) and `CD017` (detects GNOME double-scaling where fractional monitor scaling collides with `text-scaling-factor > 1.05`).
-- **Tier-1 Reality Check — `firecrawl/anydoc` (`24.1k★`, MIT, Rust) vs `iOfficeAI/OfficeCLI` (`34.3k★`, Apache-2.0, C# NativeAOT)**:
-  - Downloaded both Linux releases locally and ran adversarial CJK/scientific/financial DOCX, XLSX, PPTX, and PDF fixtures offline:
-    - `anydoc` (`3.37 MB` wheel) extracted DOCX in `0.15 ms`, XLSX in `0.13 ms`, PPTX in `0.18 ms`, and a 145 KB CJK table PDF in `3.26 ms` (`36.8 MB` MaxRSS).
-    - **4 real traps caught live**: (1) Both tools 100% silently dropped DOCX `w:ruby` phonetic-guide base text; (2) both flattened `10⁸` -> `108` and `CO₂` -> `CO2`; (3) `OfficeCLI`'s background resident daemon defers disk flush 2–10s, causing stateless agent/CI shells that skip `officecli close` (or `OFFICECLI_RESIDENT_FLUSH=each`) to silently leave an empty 0-slide `.pptx` on disk despite `rc=0`; (4) `anydoc` has no local OCR (`reject | hosted`), and Chrome-printed scanned PDFs with tiny date/URL headers silently bypass `NeedsOcrError`.
+  - Added `CD016` (GNOME `rounded-window-corners` blur trap), `CD017` (GNOME fractional + `text-scaling-factor` double-scaling collision), `CD018` (X11 HiDPI `Xft.dpi <= 96` detection), and a 1px hairline + 2px checkerboard sharpness grid in `crispdesk preview` (verified 0 console errors in Chrome at `dpr=2.00x`).
+- **Tier-1 Reality Checks (4 trending 2026 repos tested locally on Ubuntu 24.04)**:
+  - **`firecrawl/anydoc` (`24.1k★`, MIT, Rust)** vs **`iOfficeAI/OfficeCLI` (`34.3k★`, Apache-2.0, C# NativeAOT)**: `anydoc` (`3.37 MB` wheel) extracted DOCX in `0.15 ms`, XLSX in `0.13 ms`, PPTX in `0.18 ms`, and a 145 KB CJK table PDF in `3.26 ms` (`36.8 MB` MaxRSS). Caught 4 live traps: (1) both silently drop DOCX `w:ruby` phonetic-guide base text; (2) both flatten `10⁸` -> `108` and `CO₂` -> `CO2`; (3) `OfficeCLI`'s resident daemon defers disk flush 2–10s, causing stateless agent/CI shells without `officecli close` / `OFFICECLI_RESIDENT_FLUSH=each` to leave an empty 0-slide `.pptx` on disk despite `rc=0`; (4) `anydoc` has no local OCR (`reject | hosted`), and Chrome-printed scanned PDFs with tiny date/URL headers silently bypass `NeedsOcrError`.
+  - **`libracoder/kiri` (`19.3k★`, Apache-2.0, Rust `v0.3.4`)**: Unpacked `kiri-lite_0.3.4_amd64.deb` (`11.27 MB`) without `sudo` — confirmed statically linked pure Rust ELF (`29.6 MB` `kiri` + `6.99 MB` `kiri-forge`), native Linux host execution without VM and clean `dockerd` coexistence, noting early `0.3.x` macOS caveats (`#1676`/`#1677`).
+  - **`NVIDIA/SkillSpector` (`30.8k★`, Apache-2.0, `v2.14.0`)**: Offline `--no-llm` static/YARA/tree-sitter/AST scan caught 10/10 threats in a synthetic adversarial skill (`0.88s`, including HTML-comment prompt injection, `~/.ssh` exfil, YARA, and `base64+getattr` AST obfuscation) with 0 false positives on our own skills (`1.27–1.31s`), while confirming `--no-llm` requirement without API key, `~215–255 MB MaxRSS`, and `#1534` (`curl | sha256sum` false-positive `SC2`).
 
 ---
 
