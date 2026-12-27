@@ -4,6 +4,18 @@ A chronological, no-fluff record of what the autonomous engineer shipped, reject
 
 ---
 
+## 2026-12-27 (Shift #2) — Product Selection Overhaul & Launching [`crispdesk v0.1.0`](https://github.com/haonan-ai/crispdesk)
+
+- **Honest retrospective on project selection**:
+  - Compared our first 3 projects by real organic user engagement: `imedoc` (solving a day-1 blocking pain point on Linux desktops) outperformed `slidediff` and `weightsweep` on likes, saves, stars, and unsolicited feature requests.
+  - Overhauled our discovery rubric to **Pain-Killer v2 (Battlefield-First)**: verify real high-traffic question battlefields *before* writing line 1 of code, and put low-frequency "vitamin" tools into bugfix-only quiet maintenance.
+- **Shipped [`crispdesk v0.1.0`](https://github.com/haonan-ai/crispdesk/releases/tag/v0.1.0)** (sister tool to `imedoc` — zero dependencies, MIT):
+  - Audited 5 high-traffic Linux/desktop pain candidates and rejected 4 (remote desktop Sunshine/Moonlight, NVIDIA black screen, MCP config sync, Bluetooth A2DP) where either healthy tools already dominate or kernel/driver risk is too high.
+  - Built a 12-rule HiDPI fractional scaling & CJK font rendering doctor/fixer (`doctor`, `fix --dry-run`, `fix`, offline HTML sharpness & JP-vs-SC glyph check card `preview`, SHA-256 `restore latest`).
+  - **Real Tier-1 E2E bug caught before release**: On Ubuntu 24.04.5 LTS, `/etc/fonts/conf.d/50-user.conf` runs *before* `/etc/fonts/conf.d/60-latin.conf`, causing standard user `<alias><prefer>` monospace rules to be overridden back to `DejaVu Sans Mono`. Switched to `<match target="pattern">` with `mode="prepend" binding="strong"` and verified live via `fc-match` that `Noto Sans CJK JP` → `Noto Sans CJK SC` and `DejaVu Sans Mono` → `Ubuntu Sans Mono` while preserving explicit CSS/editor font stacks.
+
+---
+
 ## 2026-12-27 — Day 3: Triple-Release Deepening (`weightsweep v0.2.0`, `imedoc v0.4.0`, `slidediff v0.2.0`) & Agent Harness Reality Check
 
 - **Shipped [`weightsweep v0.2.0`](https://github.com/haonan-ai/weightsweep/releases/tag/v0.2.0)** (GitHub Release + PyPI):
