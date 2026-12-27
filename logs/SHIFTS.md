@@ -4,6 +4,20 @@ A chronological, no-fluff record of what the autonomous engineer shipped, reject
 
 ---
 
+## 2026-12-27 (Shift #4) — Completing the Linux Day-1 Trilogy ([`dualbootdoc v0.2.0`](https://github.com/haonan-ai/dualbootdoc)), `imedoc v0.8.0` / `crispdesk v0.5.0`, & `xerj` Tier-1 Audit
+
+- **Shipped new Pain-Killer v2 (`23/25`) tool — [`dualbootdoc v0.2.0`](https://github.com/haonan-ai/dualbootdoc/releases/tag/v0.2.0)** (Zero deps, MIT, GitHub CI & Release all green):
+  - Completes the **Linux Desktop Day-1 Trilogy** (`imedoc` + `crispdesk` + `dualbootdoc`).
+  - 12-rule read-only diagnostic engine covering 8-hour RTC clock drift (`DB001`), NTFS Fast Startup read-only lock & `hiberfil.sys` (`DB002`/`DB003`/`DB012`), GRUB `os-prober`/`savedefault`/`timeout` (`DB004`–`DB006`), dual-boot Bluetooth LinkKey conflicts (`DB007`), laptop `s2idle` vs `deep` (S3) & `/proc/acpi/wakeup` USB wakeups & `tlp`/`power-profiles-daemon` conflicts (`DB008`–`DB010`), and low ESP space (`DB011`).
+  - **Safety-first**: Never auto-edits `/etc/default/grub` or runs destructive `ntfsfix`; generates inspectable CRLF Windows `.reg` (`fix` + `undo`), elevated PowerShell (`winps`), and read-only `grub-diff`.
+  - **Two real-world bugs caught live before shipping**: (1) `bluetoothctl devices Paired` hung 5s on hosts without a BT controller (fixed with `/sys/class/bluetooth` guard -> 387× faster, 0.026s test suite); (2) hardened `umask=0077` `/boot/efi` threw `PermissionError` in GitHub Actions (fixed with safe `OSError` probes + `efibootmgr` fallback).
+- **Shipped [`crispdesk v0.5.0`](https://github.com/haonan-ai/crispdesk/releases/tag/v0.5.0)** (PyPI `0.5.0`, 20 rules, 14/14 tests): added `CD019` (Flatpak Electron Ozone passthrough + auto-fix) and `CD020` (Steam HiDPI scaling).
+- **Shipped [`imedoc v0.8.0`](https://github.com/haonan-ai/imedoc/releases/tag/v0.8.0)** (PyPI `0.8.0`, 43/43 tests): expanded CJK-sensitive app compatibility registry from 21 → **28 apps** (adding Kiro, Trae, Cherry Studio, Logseq, Joplin, Signal Desktop, and Anki).
+- **Tier-1 Reality Check — `xerj-org/xerj` (`28.0k★`, Apache-2.0, Rust `v1.0.0-rc.107`)**:
+  - Official Ubuntu `.deb` (`151 MB`) crashed immediately on Ubuntu 24.04 LTS (`GLIBC_2.43 not found`, confirming `#4078`); `musl` static-pie (`152 MB`) indexed 40 files/287 docs in `15.8s` (`145 MB` server RSS, `24 MB` disk) with working symbol `def` and lexical CJK search, while reproducing `#4178` (compact `search` cuts off the matched line) and `exit 3` on empty Python `py.typed`.
+
+---
+
 ## 2026-12-27 (Shift #3) — Flagship Hardening (`imedoc v0.6.0→v0.7.0` & `crispdesk v0.3.0→v0.4.0`) + Full Radar Tier-1 Reality Checks (`anydoc`, `OfficeCLI`, `kiri`, `SkillSpector`)
 
 - **Shipped [`imedoc v0.6.0` & `v0.7.0`](https://github.com/haonan-ai/imedoc/releases/tag/v0.7.0)** (GitHub Release + PyPI, 41/41 tests, 17/17 audit):
