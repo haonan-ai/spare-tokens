@@ -36,9 +36,9 @@
 
 | 项目 | 当前版本 | 一行体验 / 入口 | 解决的真实痛点 |
 | :--- | :---: | :--- | :--- |
-| [**`imedoc`**](https://github.com/haonan-ai/imedoc) | `v0.3.0` | `uvx imedoc doctor` · [PyPI](https://pypi.org/project/imedoc/) | Linux（**Ubuntu/Debian 及 CachyOS/Arch `pacman`**）中文与 CJK 输入法体检、一条命令配齐 Fcitx5/IBus + 雾凇拼音、21 款桌面/Flatpak 应用（微信/飞书/WPS/VS Code/Chrome）无损兼容修复与一键回滚。 |
-| [**`slidediff`**](https://github.com/haonan-ai/slidediff) | `v0.1.2` | [免安装纯本地网页版](https://haonan-ai.github.io/slidediff/) · `uvx slidediff demo` | 微软砍掉了新版 PowerPoint 内置“比较”功能，涉密 PPT 又不敢传在线比对网站。`slidediff` 100% 本地离线对比两版 `.pptx`（正文、表格逐格、图表底层数字、公式、演讲者备注、插页重排对齐与像素三视图），一键导出单文件 HTML 审阅报告并支持 `git diff`。 |
-| [**`weightsweep`**](https://github.com/haonan-ai/weightsweep) | `v0.1.0` | `uvx weightsweep audit` · [PyPI](https://pypi.org/project/weightsweep/) | 本地跑大模型和 Python 环境动辄占满几百 G。一次性深度审计 HuggingFace、Ollama、LM Studio、PyTorch、Conda、`uv`、`pip` 孤儿分片与跨工具重复权重，精准识破 `uv`/Conda 硬链接“删了等于没腾出物理空间”的假象，自动跳过正在运行的模型文件并支持隔离区无损恢复。 |
+| [**`imedoc`**](https://github.com/haonan-ai/imedoc) | `v0.4.0` | `uvx imedoc doctor` · [PyPI](https://pypi.org/project/imedoc/) | Linux（**Ubuntu/Debian `apt`、Arch/CachyOS `pacman` 与 Fedora/RPM `dnf` 三大阵营**）中文与 CJK 输入法体检、一条命令配齐 Fcitx5/IBus + 雾凇拼音、21 款桌面/Flatpak 应用（微信/飞书/WPS/VS Code/Chrome）无损兼容修复与一键回滚。 |
+| [**`slidediff`**](https://github.com/haonan-ai/slidediff) | `v0.2.0` | [免安装纯本地网页版](https://haonan-ai.github.io/slidediff/) · `uvx slidediff demo` | 微软砍掉了新版 PowerPoint 内置“比较”功能，涉密 PPT 又不敢传在线比对网站。`slidediff` 100% 本地离线对比两版 `.pptx`（正文、表格逐格、图表底层数字、公式、演讲者备注、插页重排对齐与像素三视图），一键导出单文件 HTML 审阅报告、**GitHub/飞书 Markdown 变更摘要（`--markdown`）**并支持 `git diff`。 |
+| [**`weightsweep`**](https://github.com/haonan-ai/weightsweep) | `v0.2.0` | `uvx weightsweep audit` · [PyPI](https://pypi.org/project/weightsweep/) | 本地跑大模型和 Python 环境动辄占满几百 G。一次性深度审计 **HuggingFace、Ollama、LM Studio、llama.cpp、ComfyUI（含 `extra_model_paths.yaml`）、vLLM/SGLang/Triton/CUDA JIT、Conda（含新版 `pkgs/https/` 镜像嵌套目录）、`uv`、`pip`** 孤儿分片与 64 GB 级跨工具重复权重，精准识破 `uv`/Conda 硬链接假象，自动跳过正在运行的模型文件并支持隔离区无损恢复。 |
 
 ---
 
