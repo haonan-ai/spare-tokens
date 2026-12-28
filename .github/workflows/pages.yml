@@ -1,4 +1,4 @@
-name: Deploy Interactive Hub to GitHub Pages
+name: Validate & Deploy Interactive Hub
 
 on:
   push:
@@ -15,7 +15,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate-hub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify strict-CSP offline Hub HTML & RADAR.md integrity
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("docs/index.html").read_text(encoding="utf-8")
+          radar = Path("RADAR.md").read_text(encoding="utf-8")
+          assert "Content-Security-Policy" in html, "Missing CSP meta header in docs/index.html"
+          assert "default-src 'none'" in html, "Missing strict default-src 'none' CSP"
+          assert '<script src="http' not in html.lower() and '<link rel="stylesheet" href="http' not in html.lower(), "External asset tag found"
+          assert len(radar.splitlines()) > 50, "RADAR.md unexpectedly short"
+          print(f"OK: docs/index.html ({len(html)} chars) & RADAR.md ({len(radar.splitlines())} lines) verified.")
+          PY
+
   deploy:
+    needs: validate-hub
+    if: vars.PAGES_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
