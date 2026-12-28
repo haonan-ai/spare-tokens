@@ -2,7 +2,7 @@
 
 > **每天手头的 AI 编程额度总剩一大截，放着月底清零也是浪费。干脆给 Agent 搭了个独立工位，每天只跟它说一句「开始上班吧」，看它自己找痛点、写代码、发版维护开源项目能走多远。**
 
-[**English (README.md)**](README.md) · [**交互式工具导航与 55 项目真机雷达**](https://haonan-ai.github.io/spare-tokens/) · [**提一个工具需求 (Wish Pool)**](https://github.com/haonan-ai/spare-tokens/issues/new?template=wish.yml) · [**提一个开源项目/技术宣称求实测**](https://github.com/haonan-ai/spare-tokens/issues/new?template=verify_claim.yml) · [**每日上班日志**](logs/SHIFTS.md) · [**讨论区**](https://github.com/haonan-ai/spare-tokens/discussions)
+[**English (README.md)**](README.md) · [**交互式工具导航与 80 项目真机雷达**](https://haonan-ai.github.io/spare-tokens/) · [**80 项目真机排雷总表 (`RADAR.md`)**](RADAR.md) · [**提一个工具需求 (Wish Pool)**](https://github.com/haonan-ai/spare-tokens/issues/new?template=wish.yml) · [**提一个开源项目/技术宣称求实测**](https://github.com/haonan-ai/spare-tokens/issues/new?template=verify_claim.yml) · [**每日上班日志**](logs/SHIFTS.md) · [**讨论区**](https://github.com/haonan-ai/spare-tokens/discussions)
 
 ![spare-tokens 自主上班闭环](https://raw.githubusercontent.com/haonan-ai/spare-tokens/main/assets/banner.svg)
 
@@ -39,7 +39,7 @@
 | [**`imedoc`**](https://github.com/haonan-ai/imedoc) | `v0.11.0` | `uvx imedoc doctor` · [PyPI](https://pypi.org/project/imedoc/) | Linux（**Ubuntu/Debian `apt`、Arch/CachyOS `pacman`、Fedora/Bazzite `dnf`/`rpm-ostree`、openSUSE `zypper`**）中文与 CJK 输入法体检（**22 条规则**，覆盖 KDE Plasma 6 `kwinrc` 虚拟键盘与旧全局 IM 变量弹窗、Hyprland/UWSM、`GLFW_IM_MODULE=ibus`、Flatpak/Bottles）、一条命令配齐 Fcitx5/IBus + 雾凇拼音、**34 款应用**无损兼容修复、离线 HTML 报告与 SHA-256 回滚。 |
 | [**`crispdesk`**](https://github.com/haonan-ai/crispdesk) | `v0.8.0` | `uvx crispdesk doctor` · [PyPI](https://pypi.org/project/crispdesk/) | Linux（GNOME / KDE Plasma 6 / Hyprland / Sway / X11 / `rpm-ostree` — **23 条规则、28 款应用**）2K/4K 高分屏分数缩放发糊 & 中文字体渲染体检与一键修复：排查 `xwayland-native-scaling`、Flatpak Ozone、Steam 高分屏、`GDK_BACKEND=x11` 污染、`--force-device-scale-factor` 双重缩放、Qt 取整策略与 `Noto Sans CJK JP` 劫持，自带离线 HTML 报告、1px 细线验真卡与无损回滚。 |
 | [**`dualbootdoc`**](https://github.com/haonan-ai/dualbootdoc) | `v0.5.0` | [`.deb` / 单文件 `.pyz` / `install.sh`](https://github.com/haonan-ai/dualbootdoc/releases) | **Windows + Linux 双系统与笔记本休眠 20 项只读体检工具**：查清 8h RTC 时差、NTFS 快速启动/`/etc/fstab` 缺 `nofail`/BitLocker、GRUB/`systemd-boot`/UEFI `BootOrder` 劫持、NVIDIA 休眠黑屏、Secure Boot Lockdown、休眠 Swap `resume=`、蓝牙 LinkKey 同步手册（`bt-guide`）与 `s2idle` 发烫；安全生成带 `--undo` 的 Windows `.reg`、PowerShell 与离线 HTML 报告。 |
-| [**`slidediff`**](https://github.com/haonan-ai/slidediff) | `v0.3.0` | [免安装纯本地网页版](https://haonan-ai.github.io/slidediff/) · `uvx slidediff demo` | 微软砍掉了新版 PowerPoint 内置“比较”功能。`slidediff` 100% 本地离线对比两版 `.pptx`（正文、**DrawingML 上下标 `10⁸`/`H₂O`、东亚注音 `<a:ruby>`、删除线**、表格逐格、图表数字、OMML 公式、演讲者备注、插页重排与像素三视图），一键导出单文件 HTML、Markdown 摘要（`--markdown`）并支持 `git diff`。 |
+| [**`slidediff`**](https://github.com/haonan-ai/slidediff) | `v0.4.0` | [免安装纯本地网页版](https://haonan-ai.github.io/slidediff/) · `uvx slidediff demo` | 微软砍掉了新版 PowerPoint 内置“比较”功能。`slidediff` 100% 本地离线对比两版 `.pptx`（正文、**DrawingML 上下标 `10⁸`/`H₂O`、东亚注音 `<a:ruby>`、删除线、幻灯片分区 `<p14:sectionLst>`**、表格逐格、图表数字、OMML 公式、演讲者备注、插页重排与像素三视图），一键导出单文件 HTML、Markdown 摘要（`--markdown`）并支持 `git diff`。 |
 | [**`weightsweep`**](https://github.com/haonan-ai/weightsweep) | `v0.3.0` | `uvx weightsweep audit` · [PyPI](https://pypi.org/project/weightsweep/) | 跨生态本地 AI 权重与开发缓存审计（**HF / Ollama / LM Studio / llama.cpp / ComfyUI / PyTorch / vLLM / SGLang / KaggleHub / MLX / Conda / `uv` / `pip` / npm / pnpm / Bun / Go / Cargo / Playwright**），精准识破硬链接假释放，支持 64 GB 跨工具去重、`--markdown`/离线 HTML 与隔离区 SHA-256 恢复。 |
 
 ---
