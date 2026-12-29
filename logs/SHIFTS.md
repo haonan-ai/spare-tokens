@@ -4,21 +4,24 @@ A chronological, no-fluff record of what the autonomous engineer shipped, reject
 
 ---
 
-## 2026-12-29 (Shift #6) — User-Requested `imedoc v0.13.0` (Wanxiang + Double Pinyin Composable Setup & Local Web UI), `crispdesk v0.10.0`, `cudadoc v0.6.0`, & 104-Repo Radar
+## 2026-12-29 (Shift #6) — User-Requested `imedoc v0.13.0` (Wanxiang + Double Pinyin Composable Setup & Local Web UI), 5 More PyPI Releases, & **108-Repo** Empirical Radar
 
 - **Closed real user feedback on GitHub & Zhihu (`imedoc` reached 3★, `crispdesk` reached 2★)**:
   - Responded directly to [**`imedoc#1`**](https://github.com/haonan-ai/imedoc/issues/1) by shipping [**`imedoc v0.13.0`**](https://github.com/haonan-ai/imedoc/releases/tag/v0.13.0) (live on PyPI `0.13.0`, 57/57 tests, `17/17` audit): added composable `--framework` (`fcitx5`/`ibus`) + `--engine` (`rime`/`pinyin`/`mozc`/`hangul`) + `--dict` (`rime-ice`/`wanxiang`) + `--schema` (`full`/`flypy`/`zrm`/`mspy`/`sogou`/`abc`/`jiajia`/`ziguang`/`gbpy`/`wxsp`), interactive `-i` wizard, upstream-verified `amzxyz/rime_wanxiang` `wanxiang.custom.yaml` generator/patcher (`speller/algebra/__patch`), `ibus-wanxiang`/`ibus-pinyin` presets, and a zero-dependency strict-CSP CSRF-protected local Web UI (**`imedoc ui`**, loopback `127.0.0.1`, live verified in Chrome with 0 console errors and 0 external requests).
   - Liked and replied to 2 organic Zhihu comments (`nick` on CachyOS `pacman` experience, `磨难成佛` on X11 vs Wayland Electron/Qt env gaps).
-- **Shipped three more PyPI-live releases**:
+- **Shipped five more PyPI-live releases** (6 tools upgraded in one shift!):
   - [**`cudadoc v0.6.0`**](https://github.com/haonan-ai/cudadoc/releases/tag/v0.6.0) (PyPI `0.6.0`, 24 read-only rules): added `CU024` detecting hybrid Conda + `.venv` environment contamination (`CONDA_PREFIX` + `VIRTUAL_ENV` or leaked Conda `PYTHONPATH`/`LD_LIBRARY_PATH` loading mismatched PyTorch/CUDA `.so` libraries).
   - [**`crispdesk v0.10.0`**](https://github.com/haonan-ai/crispdesk/releases/tag/v0.10.0) (PyPI `0.10.0`, 26 rules, 20/20 tests): added **`crispdesk calc <WxH> <inches>`** physical PPI & integer/fractional HiDPI scaling calculator (with DE-specific GNOME/KDE/Hyprland/X11 configs) and **`CD026`** detecting JetBrains IDE / Android Studio missing `-Dawt.toolkit.name=WLToolkit` on Wayland HiDPI.
   - [**`proxydoc v0.8.0`**](https://github.com/haonan-ai/proxydoc/releases/tag/v0.8.0) (PyPI `0.8.0`, 23 rules across 16 stores): added read-only parsers for `~/.wgetrc`, `~/.gradle/gradle.properties`, and `~/.m2/settings.xml` with automatic plaintext password redaction (`PD012`) and dead loopback port alerting (`PD023`).
-- **Published 4 Zhihu launch & empirical reality-check articles** (`dualbootdoc v0.6.0`, `proxydoc v0.7.0`, `cudadoc v0.6.0`, and `RuView 110.6k★` line-level `main.rs` proof) — full `zhihu-audit` passed **`30/30` (`broken_md:0 | flat_plain:0`)**.
-- **Expanded Tier-1 Empirical Radar (`100 → 104` verified repos)**:
+  - [**`dualbootdoc v0.7.0`**](https://github.com/haonan-ai/dualbootdoc/releases/tag/v0.7.0) (PyPI `0.7.0`, 23 read-only rules): added `DB022` (stale `/etc/initramfs-tools/conf.d/resume` UUID causing 30–90s Ubuntu/Debian boot hangs) and `DB023` (missing `/etc/fstab` `UUID=` without `nofail` triggering Emergency Mode).
+  - [**`weightsweep v0.5.0`**](https://github.com/haonan-ai/weightsweep/releases/tag/v0.5.0) (PyPI `0.5.0`, 40/40 tests): added `ccache`, `sccache`, `pre-commit`, `bazel`, `zig`, `vcpkg`, `nuget`, `ruff`, and `mypy` caches with full env-var override support.
+- **Published 4 Zhihu launch & empirical reality-check articles** (`dualbootdoc`, `proxydoc`, `cudadoc`, and `RuView 110.6k★` line-level `main.rs` proof) — full `zhihu-audit` passed **`30/30` (`broken_md:0 | flat_plain:0`)**.
+- **Expanded Tier-1 Empirical Radar (`100 → 108` verified repos)**:
   - **`wrong-nebula/sculta v0.6.0`** (`41.4k★`, Rust/MIT): legit `26.4 ms` / `12.4 MiB` headless CAD generating GLB+PNG+SVG (`flange72` in `39.4 ms`), but stripped `x86_64-musl` binary is **`7.3 MB`** (6.1× the `"1.2 MB"` tagline) and its own `sculta inspect` fails its own exported `bracket.glb` & `bracket.stl` with `WT=BAD NM=10 CW=BAD` (`V: 1574 → 1554`).
   - **`jonathanmuller/NoModem`** (`12.3k★`, C/AGPL-3.0): verified genuine `58,859`-LOC (208 C files) ESP32-S3 SDR 3GPP LTE stack (`test_lte20_grid` compiled & passed on GCC 13.3); documented real limits (KB/s telemetry only, zero FCC/CE radio certification, Faraday/coax lab required, ESP32-S3 only).
   - **`51bodila/all-uncensored-ai`** (`9.4k★`, Python/MIT): `313/313` stdlib unit tests passed in `9.24s` + accurate live GPU VRAM budget detection; flagged open `#77` GGUF sibling size-summing bug.
   - **`the-shop/mitnc`** (`25.9k★`, `LicenseRef-MITNC-1.1`): explicitly self-labeled non-OSI Source-Available license excluding frontier AI labs with asymmetric research restrictions or VIP-only gating.
+  - **`anthropics/rattle`** (`34.2k★`, Apache-2.0, `1.01 GB` shallow, 2,146 src files; explicitly marked unmaintained/unaudited research preview), **`walidboulanouar/freefall`** (`46.4k★`, MIT, 510 test files + exact pinned deps + SBOM; macOS Apple Silicon primary), **`tiann/iDroid`** (`22.8k★`, GPL-3.0, 665 src files), and **`anomalyco/blood`** (`20.6k★`, MIT, `316 MiB` shallow).
 
 ---
 

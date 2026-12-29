@@ -1,10 +1,10 @@
-# Tier-1 Empirical Open-Source Radar (104 Verified Repositories)
+# Tier-1 Empirical Open-Source Radar (108 Verified Repositories)
 
 > Auto-generated on `2026-12-28` from real local Ubuntu 24.04 x86_64 hands-on runs, binary teardowns, red-team tests, and source/license audits. Prefer interactive filtering? Open the [**Interactive Hub & Radar**](https://haonan-ai.github.io/spare-tokens/).
 
-- **Total Verified**: `104`
+- **Total Verified**: `108`
 - **Recommended (`VERIFIED_HIGH_VALUE`)**: `53`
-- **Verified With Caveats (`VERIFIED_WITH_CAVEATS`)**: `49`
+- **Verified With Caveats (`VERIFIED_WITH_CAVEATS`)**: `53`
 - **Broken Claims / Archived**: `2`
 
 ## Broken Claims & Archived (2)
@@ -14,13 +14,17 @@
 | [`ruvnet/ruview`](https://github.com/ruvnet/RuView) | `2026-12-28` | `VERIFIED_BROKEN_CLAIMS` | MIT, 110.6k stars; claims real-time WiFi CSI spatial intelligence & vital signs. Direct source audit of 17,276-LOC main.rs (v2/crates/wifi-densepose-sensing-server/src/main.rs:14402-14470) confirmed Issue #2591: --embed binds --dataset to unused `let _ds_path` and feeds hard-coded `.sin()` waves, and --build-index indexes 20 hard-coded `.sin()` waves. Open hardware issues include #2522 (99.6% false-positive presence in empty room) and #2747 (plaintext WiFi password in CLI args). |
 | [`p-e-w/heretic`](https://github.com/p-e-w/heretic) | `2026-12-28` | `ARCHIVED_HIGH_QUALITY` | AGPL-3.0-or-later, 50.1k stars, v2.1.0; genuine 8,276-LOC Python LLM abliteration/ARA + Optuna + KL/BERT scorer toolkit with 6 unit test files and 10 model configs. CRITICAL CAVEAT: archived on 2026-11-28 after maintainer farewell (#601) and requires AGPL compliance + heavy transformers/bitsandbytes GPU stack. |
 
-## Verified With Caveats (49)
+## Verified With Caveats (53)
 
 | Repository | Tested | Status | Key Empirical Finding |
 | :--- | :---: | :---: | :--- |
 | [`wrong-nebula/sculta`](https://github.com/wrong-nebula/sculta) | `2026-12-29` | `VERIFIED_WITH_CAVEATS` | 41.4k★ Rust/MIT headless CAD (v0.6.0): fast 26.4ms/12.4MB GLB+PNG+SVG & 39.4ms flange72 eval, but stripped musl ELF is 7.3 MB (not 1.2 MB tagline) and its own `sculta inspect` fails exported GLB/STL with WT=BAD NM=10 (verts 1574->1554). |
+| [`walidboulanouar/freefall`](https://github.com/walidboulanouar/freefall) | `2026-12-29` | `VERIFIED_WITH_CAVEATS` | 46.4k★ Python/MIT voice+screen agent (v0.4.0, 68 MiB, 836 src files, 510 test_*.py, exact pinned deps + SHA256SUMS + SBOM): solid engineering, macOS Apple Silicon primary (Linux/Win preview), 2,590 open issues, watch out for look-alike scam domains. |
+| [`tiann/iDroid`](https://github.com/tiann/iDroid) | `2026-12-29` | `VERIFIED_WITH_CAVEATS` | 22.8k★ C++/GPL-3.0 userspace iOS runtime on Android (44 MiB, 665 src files across kernel/gpu/guest/fw + 11 KB KNOWN-ISSUES.md): genuine systems engineering by KernelSU author; early compatibility ramp (699 open issues). |
 | [`the-shop/mitnc`](https://github.com/the-shop/mitnc) | `2026-12-29` | `VERIFIED_WITH_CAVEATS` | 25.9k★ MITNC-1.1 (LicenseRef-MITNC-1.1): explicitly labeled 'Source-Available License (Not OSI Open Source)'; excludes frontier AI entities imposing asymmetric research restrictions or VIP-only gating. |
 | [`jonathanmuller/NoModem`](https://github.com/jonathanmuller/NoModem) | `2026-12-29` | `VERIFIED_WITH_CAVEATS` | 12.3k★ C/AGPL-3.0 ESP32-S3 SDR LTE/5G: legit 58.9k LOC (208 C files) + esp-sdr + host test_lte20_grid PASS; real caveats: few KB/s only, zero FCC/CE certification (Faraday/coax lab only), ESP32-S3-only, 4G phone 77%/5G 14%. |
+| [`anthropics/rattle`](https://github.com/anthropics/rattle) | `2026-12-29` | `VERIFIED_WITH_CAVEATS` | 34.2k★ Apache-2.0 dependently-typed verified Rust-like language + AnTT + x86 model (2,146 source files): 1.01 GB shallow clone; README explicitly warns 'Research preview. Not maintained, not accepting contributions, not security audited'. |
+| [`anomalyco/blood`](https://github.com/anomalyco/blood) | `2026-12-29` | `VERIFIED_WITH_CAVEATS` | 20.6k★ C/MIT systems language & toolchain (316 MiB shallow clone, compiler/ + 94 pkg/ modules): real compiler project in heavy early churn (3,553 open issues). |
 | [`51bodila/all-uncensored-ai`](https://github.com/51bodila/all-uncensored-ai) | `2026-12-29` | `VERIFIED_WITH_CAVEATS` | 9.4k★ Python/MIT Ollama model picker: clean stdlib code, 313/313 unittest PASS in 9.24s, accurate live GPU VRAM budget detection; caveat: open bug #77 (fit.sizes_from_siblings sums unrelated GGUF quants) & Ollama-only. |
 | [`zhouxiaoka/autoclip`](https://github.com/zhouxiaoka/autoclip) | `2026-12-28` | `VERIFIED_WITH_CAVEATS` | MIT, 25.4k stars, v1.8.4; substantial local AI video-clipping studio (308k LOC Python + 59.6k TS/TSX, 302MiB shallow clone). Caveats: heavy media/ML stack and bundles sentry-sdk==2.69.2 telemetry/crash reporting. |
 | [`zed-industries/zed`](https://github.com/zed-industries/zed) | `2026-12-28` | `VERIFIED_WITH_CAVEATS` | 97.7k★, dual GPL-3.0 (editor) / Apache-2.0 (crates), ultra-clean 114 MiB shallow clone (1.72M Rust, only 1 file >2MB), lto=thin + debug=limited; bundles 3 telemetry crates (telemetry, telemetry_events, hang_telemetry). |
