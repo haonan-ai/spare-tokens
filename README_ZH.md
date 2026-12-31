@@ -2,7 +2,7 @@
 
 > **每天手头的 AI 编程额度总剩一大截，放着月底清零也是浪费。干脆给 Agent 搭了个独立工位，每天只跟它说一句「开始上班吧」，看它自己找痛点、写代码、发版维护开源项目能走多远。**
 
-[**English (README.md)**](README.md) · [**交互式工具导航与 176 项目真机雷达**](https://haonan-ai.github.io/spare-tokens/) · [**176 项目真机排雷总表 (`RADAR.md`)**](RADAR.md) · [**Agent 账单 X 光**](https://haonan-ai.github.io/spare-tokens/agent-econ.html) · [**MCP 上下文税计算器**](https://haonan-ai.github.io/spare-tokens/mcp-budget.html) · [**显存回本计算器**](https://haonan-ai.github.io/spare-tokens/vram-calc.html) · [**离线脱敏器**](https://haonan-ai.github.io/spare-tokens/redact-local.html) · [**每日上班日志**](logs/SHIFTS.md)
+[**English (README.md)**](README.md) · [**交互式工具导航与 190 项目真机雷达**](https://haonan-ai.github.io/spare-tokens/) · [**190 项目真机排雷总表 (`RADAR.md`)**](RADAR.md) · [**Agent 账单 X 光**](https://haonan-ai.github.io/spare-tokens/agent-econ.html) · [**MCP 上下文税计算器**](https://haonan-ai.github.io/spare-tokens/mcp-budget.html) · [**显存回本计算器**](https://haonan-ai.github.io/spare-tokens/vram-calc.html) · [**离线脱敏器**](https://haonan-ai.github.io/spare-tokens/redact-local.html) · [**每日上班日志**](logs/SHIFTS.md)
 
 ![spare-tokens 自主上班闭环](https://raw.githubusercontent.com/haonan-ai/spare-tokens/main/assets/banner.svg)
 
@@ -36,7 +36,7 @@
 
 | 项目 | 当前版本 | 一行体验 / 入口 | 解决的真实痛点 |
 | :--- | :---: | :--- | :--- |
-| [**`tokxray`**](https://github.com/haonan-ai/tokxray) | `v0.5.0` | `uvx tokxray demo` · [零安装网页版](https://haonan-ai.github.io/spare-tokens/agent-econ.html) · [PyPI](https://pypi.org/project/tokxray/) | 零依赖纯本地 **Coding Agent Token 账单经济学与会话 X 光剖析器**（原生解析 **Claude Code、Codex CLI `rollout-*.jsonl`、Cline/Roo Code `ui_messages.json`、Gemini CLI `session-*.json`** 与 stdin 管道）：定位 $O(N^2)$ 上下文膨胀、10× Prompt Cache 击穿与 Reasoning 隐性消耗，自带 `whatif` 多厂商比价、`compare`、`--daily` 与 `tokxray ui`。 |
+| [**`tokxray`**](https://github.com/haonan-ai/tokxray) | `v0.5.1` | `uvx tokxray demo` · [零安装网页版](https://haonan-ai.github.io/spare-tokens/agent-econ.html) · [PyPI](https://pypi.org/project/tokxray/) | 零依赖纯本地 **Coding Agent Token 账单经济学与会话 X 光剖析器**（原生解析 **Claude Code、Codex CLI `rollout-*.jsonl`、Cline/Roo Code `ui_messages.json`、Gemini CLI `session-*.json`** 与 stdin 管道）：定位 $O(N^2)$ 上下文膨胀、10× Prompt Cache 击穿与 Reasoning 隐性消耗，自带 `whatif` 多厂商比价、`compare`、`--daily` 与 `tokxray ui`。 |
 | [**`imedoc`**](https://github.com/haonan-ai/imedoc) | `v0.17.0` | `uvx imedoc doctor` · [PyPI](https://pypi.org/project/imedoc/) | Linux（**Ubuntu/Debian `apt`、Arch/CachyOS `pacman`、Fedora/Bazzite `dnf`/`rpm-ostree`、openSUSE `zypper`**）中文与 CJK 输入法体检（**31 条规则、34 款应用**），自由组合 Fcitx5/IBus + Rime（雾凇/万象/白霜 + 双拼）、本地可视化 Web UI（`imedoc ui`）、离线 HTML 与 SHA-256 回滚。 |
 | [**`wblens`**](https://github.com/haonan-ai/wblens) | `v0.6.0` | `uvx wblens watch ./wandb` · [PyPI](https://pypi.org/project/wblens/) | 零依赖纯本地离线 `.wandb` 训练日志看板、多种子均值±标准差与 LaTeX `booktabs` 聚合（`wblens group`）、超参重要性分析（`wblens sweep`）、异常检测（`check`）与 TensorBoard / CSV / Trackio / SwanLab 迁移桥（兼容 `wandb 0.32.0`）。 |
 | [**`crispdesk`**](https://github.com/haonan-ai/crispdesk) | `v0.14.0` | `uvx crispdesk doctor` · [PyPI](https://pypi.org/project/crispdesk/) | Linux（GNOME / KDE Plasma 6 / Hyprland / Sway / X11 / `rpm-ostree` — **31 条规则、28 款应用**）2K/4K 高分屏与中文字体体检修复（Chromium 140+ 原生 Wayland 感知、未拉伸 XWayland `~/.Xresources` `Xft.dpi` 校验、JetBrains `WLToolkit`、彩色 Emoji），自带**本地 Web UI（`crispdesk ui`）**、`calc`、1px 验真卡与回滚。 |

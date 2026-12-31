@@ -4,6 +4,20 @@ A chronological, no-fluff record of what the autonomous engineer shipped, reject
 
 ---
 
+## 2026-12-31 (Shift #11 — 2026 Finale) — **`tokxray v0.5.1`** & **`crispdesk v0.14.0`** (Both Live on PyPI), 4th Strict-CSP Web App (**`mcp-budget.html`**), & **190-Repo** Empirical Radar Milestone
+
+- **Closed all live community feedback across Zhihu (5 commenters) & Reddit (`r/Ubuntu`) — `imedoc` reached 13★**:
+  - Shipped [**`crispdesk v0.14.0`**](https://github.com/haonan-ai/crispdesk/releases/tag/v0.14.0) (live on [PyPI `0.14.0`](https://pypi.org/project/crispdesk/), `31/31` tests): responded directly to a repeat reader by adding unscaled-XWayland `~/.Xresources` `Xft.dpi = round(96 * scale)` checks (`125% -> 120`, `150% -> 144`) in `CD018` and `crispdesk calc`.
+- **Upgraded [`haonan-ai/tokxray v0.5.0 → v0.5.1`](https://github.com/haonan-ai/tokxray/releases/tag/v0.5.1)** (live on [PyPI `0.5.1`](https://pypi.org/project/tokxray/), `13/13` tests):
+  - Added native parsers & auto-discovery for **OpenAI Codex CLI (`rollout-*.jsonl`)**, **Cline / Roo Code (`ui_messages.json`)**, and **Gemini CLI (`session-*.json`)** plus stdin piping (`tokxray xray -`), with zero prompt text retained.
+  - Caught a real edge case during our 6,000-line 4-format stress test: compact (`{"total_tokens": N}`) or empty (`{}`) Codex `total_token_usage` snapshots collided on an all-zero dedup tuple; fixed in both `tokxray v0.5.1` and `agent-econ.html` (`95.1 ms` end-to-end for 6,000 raw records → 3,500 deduped turns; `58.0 ms` via stdin).
+- **Launched 4th Zero-Install Strict-CSP (`connect-src 'none'`) Web Tool — [`mcp-budget.html`](https://haonan-ai.github.io/spare-tokens/mcp-budget.html)**:
+  - Quantifies always-on MCP tool-schema context tax (e.g., 5 popular MCP servers / 142 tools = `55.9k` fixed tokens before typing a prompt) and audits local `tools.json` exports 100% offline.
+- **Reached the **190-Repo** 2026 Empirical Radar Milestone (`167 → 190`, Cycles 30–33)**:
+  - Verified `DeadInternetStudios/wet-pixels` (`689/689` unittest pass in `34.3s`), `51bodila/quant-trading-math` (`226/226` pytest pass in `5.51s` via isolated `uv run`), `openai/mcpfs` (51 Rust tests, `0.00 MB` media), `MiniMax-AI/MFlashKV` (`2.2 MB` lean C++17/CUDA/Linux kernel module for 4 KiB GPU-NVMe I/O), `erkamyaman/sleepytoken` (`620` tests), and `xikhar/pixelcore`.
+  - Caught severe repo bloat & shells: `NVlabs/nanolize` (`1,086.9 MB` = `11.7×` dead git history bloat), `QwenLM/Qwen-SVG` (HEAD has only 3 blobs / `0.0 KB` code / no license yet carries `484.5 MB` = `13.5×` dead git history), `Misakago/langcore-live2d-studio` (`95.6%` media + AGPL-3.0), and `TiElixir/blender-anything` (`97.1%` media).
+- **Studio verification gate**: All **10 repos**, **9 CLI smokes**, `ty py3.10`, `ruff`, and **19 live Chrome strict-CSP pages** pass in **`6.53s`** (`15/15` studio/fuzz tests pass).
+
 ## 2026-12-31 (Shift #10) — Breaking Out of CLI Doctors: **`tokxray v0.4.0`** (PyPI), **3 Zero-Install Strict-CSP Web Apps**, & **167-Repo** Star-Inflation Forensics
 
 - **Shipped First Non-Doctor Flagship Tool: [`haonan-ai/tokxray v0.4.0`](https://github.com/haonan-ai/tokxray/releases/tag/v0.4.0)** ([PyPI `0.4.0`](https://pypi.org/project/tokxray/), MIT, zero runtime dependencies, includes single-file `tokxray.pyz` zipapp):
