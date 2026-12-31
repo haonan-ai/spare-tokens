@@ -89,7 +89,7 @@
 
   <section class="kpis">
     <div class="kpi"><div class="val">9</div><div class="lbl" id="kpi-tools">零依赖 MIT 开源工具（全部已上架 PyPI · 即开即用）</div></div>
-    <div class="kpi"><div class="val">3</div><div class="lbl" id="kpi-web">零安装离线交互网页工具（Agent 账单 X 光 / 显存回本 / 日志脱敏）</div></div>
+    <div class="kpi"><div class="val">4</div><div class="lbl" id="kpi-web">零安装离线交互网页工具（Agent 账单 / MCP 税 / 显存回本 / 日志脱敏）</div></div>
     <div class="kpi"><div class="val">176</div><div class="lbl" id="kpi-radar">Tier-1 真机实测高星项目（72 推荐 / 101 有坑 / 3 警示）</div></div>
     <div class="kpi"><div class="val">0</div><div class="lbl" id="kpi-deps">外部 Python 依赖 · 零网络遥测</div></div>
   </section>
@@ -104,6 +104,11 @@
       <h3><a href="./vram-calc.html">大模型显存占用、带宽与 2 年 API 回本计算器</a><span class="ver">Web App</span></h3>
       <p>输入模型参数量、量化精度（FP16/Q8/Q4）、上下文长度与显卡预算，一键对比 KV Cache 真实显存、理论 token/s 速度，以及买 32GB/16GB 显卡对比直接调 API 每天要烧多少 Token 才回本。</p>
       <div><a href="./vram-calc.html"><strong>立即打开体验 &rarr;</strong></a></div>
+    </article>
+    <article class="card" style="border-color:var(--accent);">
+      <h3><a href="./mcp-budget.html">MCP 工具上下文税计算器 &amp; tools.json 体检</a><span class="ver">Web App</span></h3>
+      <p>严格离线（<code>CSP: connect-src 'none'</code>）：勾选常用 MCP Server 或贴入本地 <code>tools.json</code>，一键量化开口前的首轮上下文税、缓存击穿罚单，并对比切换按需 CLI / 懒加载每月立省多少预算。</p>
+      <div><a href="./mcp-budget.html"><strong>立即打开体验 &rarr;</strong></a></div>
     </article>
     <article class="card" style="border-color:var(--accent);">
       <h3><a href="./redact-local.html">redact-local · 贴给 AI 前的隐私脱敏与本地还原器</a><span class="ver">Web App</span></h3>

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none';">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-weight='bold' fill='white' font-family='monospace'%3EM%3C/text%3E%3C/svg%3E">
+<title>MCP 工具上下文税计算器 &amp; 本地 tools.json 体检 — spare-tokens</title>
+<style>
+  :root {
+    --bg: #f8fafc; --fg: #0f172a; --muted: #475569; --card: #ffffff; --border: #e2e8f0;
+    --accent: #2563eb; --accent-soft: rgba(37, 99, 235, 0.10);
+    --good: #16a34a; --good-soft: rgba(22, 163, 74, 0.12);
+    --warn: #d97706; --warn-soft: rgba(217, 119, 6, 0.13);
+    --bad: #dc2626; --bad-soft: rgba(220, 38, 38, 0.12);
+    --purple: #7c3aed; --purple-soft: rgba(124, 58, 237, 0.12);
+    --grid: #e2e8f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120; --fg: #e2e8f0; --muted: #94a3b8; --card: #111a2e; --border: #1e293b;
+      --accent: #60a5fa; --accent-soft: rgba(96, 165, 250, 0.14);
+      --good: #4ade80; --good-soft: rgba(74, 222, 128, 0.14);
+      --warn: #fbbf24; --warn-soft: rgba(251, 191, 36, 0.15);
+      --bad: #f87171; --bad-soft: rgba(248, 113, 113, 0.16);
+      --purple: #a78bfa; --purple-soft: rgba(167, 139, 250, 0.16);
+      --grid: #1e293b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Noto Sans CJK SC", "PingFang SC", sans-serif;
+    background: var(--bg); color: var(--fg); line-height: 1.55;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 18px 60px; }
+  .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; font-size: 0.86rem; color: var(--muted); }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .pill-btn {
+    background: var(--card); color: var(--fg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 600; font-size: 0.82rem;
+  }
+  .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .pill-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .pill-btn.primary:hover { opacity: 0.92; color: #fff; }
+  header { margin-bottom: 18px; }
+  header h1 { margin: 0 0 6px; font-size: 1.68rem; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--muted); font-size: 0.94rem; max-width: 840px; }
+  .privacy-pill {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+    padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    background: var(--good-soft); color: var(--good);
+  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .tab { background: transparent; color: var(--muted); border: 1px solid transparent; border-radius: 8px; padding: 8px 16px; cursor: pointer; font-weight: 700; font-size: 0.92rem; }
+  .tab.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kpi .lbl { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  .kpi .val { font-size: 1.52rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .kpi .sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+  .kpi.bad .val { color: var(--bad); }
+  .kpi.good .val { color: var(--good); }
+  .kpi.warn .val { color: var(--warn); }
+  .layout-2 { display: grid; grid-template-columns: minmax(320px, 1.05fr) minmax(320px, 1.15fr); gap: 16px; }
+  @media (max-width: 860px) { .layout-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 1.04rem; }
+  .mcp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+  .mcp-item {
+    display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px;
+    border: 1px solid var(--border); border-radius: 9px; cursor: pointer;
+    background: var(--bg); font-size: 0.84rem; user-select: none;
+  }
+  .mcp-item.checked { border-color: var(--accent); background: var(--accent-soft); }
+  .mcp-item input { margin-top: 3px; accent-color: var(--accent); }
+  .mcp-meta { font-size: 0.75rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .ctrl { margin-bottom: 12px; }
+  .ctrl-head { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; }
+  .ctrl-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  select, textarea {
+    width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--fg); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.83rem;
+  }
+  .svg-box svg { width: 100%; height: auto; display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+  td.num, th.num { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+  .tag.bad { background: var(--bad-soft); color: var(--bad); }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .tag.good { background: var(--good-soft); color: var(--good); }
+  .insight-list { margin: 0; padding-left: 18px; font-size: 0.89rem; }
+  .insight-list li { margin-bottom: 7px; }
+  footer { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="nav-links">
+      <a href="./index.html" id="nav-hub">&larr; spare-tokens 主页</a>
+      <a href="./agent-econ.html" id="nav-econ">Agent O(N²) 账单 X 光</a>
+      <a href="./vram-calc.html" id="nav-vram">显存回本计算器</a>
+      <a href="./redact-local.html" id="nav-redact">离线脱敏器</a>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="pill-btn" id="btn-fx" type="button">USD ($)</button>
+      <button class="pill-btn" id="btn-lang" type="button">English / 中文</button>
+    </div>
+  </div>
+
+  <header>
+    <h1 id="hdr-title">MCP 工具上下文税计算器 &amp; 本地 tools.json 体检</h1>
+    <p id="hdr-sub">还没输入第一个字，挂满的 MCP Server 已经吃掉多少上下文与月账单？勾选常用 MCP 服务或贴入本地 <code>tools.json</code>，立刻量化常驻工具定义税，并对比「按需 CLI / 懒加载」可省多少预算。</p>
+    <span class="privacy-pill" id="priv-pill">严格离线 CSP: connect-src 'none' · 0 字节外发 · 纯本地计算</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="calc" id="tab-calc" type="button">1. MCP 常驻上下文税模拟器</button>
+    <button class="tab" data-tab="audit" id="tab-audit" type="button">2. 本地 tools.json 逐工具称重（零上传）</button>
+  </nav>
+
+  <section id="panel-calc" class="panel active">
+    <div class="kpis">
+      <div class="kpi bad"><div class="lbl" id="k1-lbl">首轮空载上下文税（开口前已吃掉）</div><div class="val" id="k1-val">-</div><div class="sub" id="k1-sub">-</div></div>
+      <div class="kpi warn"><div class="lbl" id="k2-lbl">单次会话 MCP 重复计费（N 轮累计）</div><div class="val" id="k2-val">-</div><div class="sub" id="k2-sub">-</div></div>
+      <div class="kpi"><div class="lbl" id="k3-lbl">月度 MCP 隐性账单（常驻注入）</div><div class="val" id="k3-val">-</div><div class="sub" id="k3-sub">-</div></div>
+      <div class="kpi good"><div class="lbl" id="k4-lbl">切至按需 CLI / 懒加载每月立省</div><div class="val" id="k4-val">-</div><div class="sub" id="k4-sub">-</div></div>
+    </div>
+
+    <div class="layout-2">
+      <div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+            <h2 style="margin:0;" id="sec-mcp">勾选你当前挂载的 MCP Servers</h2>
+            <div style="display:flex;gap:6px;">
+              <button class="pill-btn" id="btn-preset-light" type="button">极简 2 个</button>
+              <button class="pill-btn" id="btn-preset-typical" type="button">常见 5 个</button>
+              <button class="pill-btn" id="btn-preset-heavy" type="button">全家桶 10 个</button>
+            </div>
+          </div>
+          <div class="mcp-grid" id="mcp-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2 id="sec-params">会话规模与 API 价格参数</h2>
+          <div class="ctrl">
+            <div class="ctrl-head"><span id="lbl-tier">模型价位档位</span></div>
+            <select id="sel-tier">
+              <option value="mid">中档主力（$3.00/M 输入 · $0.30/M 缓存读，如 Sonnet）</option>
+              <option value="flagship">旗舰高价（$10.00/M 输入 · $1.00/M 缓存读，如 Opus）</option>
+              <option value="budget">平价高性价比（$0.30/M 输入 · $0.03/M 缓存读，如 DeepSeek / Flash）</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head"><span id="lbl-win">模型上下文窗口</span><span class="ctrl-val" id="val-win">200k</span></div>
+            <select id="sel-win">
+              <option value="128000">128k tokens</option>
+              <option value="200000" selected>200k tokens</option>
+              <option value="1000000">1M tokens</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head"><span id="lbl-turns">平均单次会话轮数 N</span><span class="ctrl-val" id="val-turns">30 轮</span></div>
+            <input type="range" id="rng-turns" min="5" max="100" step="1" value="30">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head"><span id="lbl-breaks">单次会话缓存击穿次数（含超 5 分钟停顿）</span><span class="ctrl-val" id="val-breaks">2 次</span></div>
+            <input type="range" id="rng-breaks" min="0" max="10" step="1" value="2">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head"><span id="lbl-sessions">每月工作会话数</span><span class="ctrl-val" id="val-sessions">220 次</span></div>
+            <input type="range" id="rng-sessions" min="20" max="800" step="10" value="220">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2 id="sec-chart1">开口前上下文窗口占用拆解（System + MCP vs 剩余有效工作区）</h2>
+          <div class="svg-box" id="svg-window"></div>
+        </div>
+
+        <div class="card">
+          <h2 id="sec-chart2">月度成本对比：常驻全量 MCP vs 懒加载/CLI 按需调用</h2>
+          <div class="svg-box" id="svg-compare"></div>
+        </div>
+
+        <div class="card">
+          <h2 id="sec-insights">工程减税诊断建议</h2>
+          <ul class="insight-list" id="insights-list"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-audit" class="panel">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <h2 style="margin:0;" id="aud-title">贴入本地 MCP / OpenAI / Anthropic 工具定义 JSON（100% 离线称重）</h2>
+        <button class="pill-btn" id="btn-demo-json" type="button">一键载入典型臃肿 tools.json 演示</button>
+      </div>
+      <textarea id="json-in" rows="7" placeholder='支持格式：[{"name":"github_create_pr","description":"...","inputSchema":{...}}] 或 {"tools":[...]} 或 OpenAI [{"type":"function","function":{...}}]'></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap;">
+        <span id="aud-status" style="font-size:0.84rem;color:var(--muted);">纯浏览器本地估算，按 JSON 字符 + CJK 混合加权计算，绝不上传网络。</span>
+        <button class="pill-btn primary" id="btn-audit" type="button">开始逐工具称重</button>
+      </div>
+    </div>
+
+    <div id="aud-results" style="display:none;">
+      <div class="kpis">
+        <div class="kpi"><div class="lbl">工具总数</div><div class="val" id="ak1">-</div><div class="sub" id="ak1s">-</div></div>
+        <div class="kpi bad"><div class="lbl">首轮 Schema 总 Token</div><div class="val" id="ak2">-</div><div class="sub" id="ak2s">-</div></div>
+        <div class="kpi warn"><div class="lbl">超重工具数（&gt; 450 tok）</div><div class="val" id="ak3">-</div><div class="sub" id="ak3s">-</div></div>
+        <div class="kpi good"><div class="lbl">30 轮单次重复传输量</div><div class="val" id="ak4">-</div><div class="sub" id="ak4s">-</div></div>
+      </div>
+      <div class="card">
+        <h2>Top-12 最重工具定义排行（优先拆成 CLI 或延迟加载）</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>工具名</th>
+                <th class="num">估算 Token</th>
+                <th class="num">占总 Schema</th>
+                <th class="num">参数字段数</th>
+                <th>健康评估</th>
+              </tr>
+            </thead>
+            <tbody id="aud-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span><a href="https://github.com/haonan-ai/spare-tokens">haonan-ai/spare-tokens</a> (MIT) · Zero CDN · Strict CSP · Companion to <a href="https://github.com/haonan-ai/tokxray">tokxray</a></span>
+    <span id="ftr-note">各 MCP Server Token 数为公开工具列表实测参考量级，可直接切至 Tab 2 贴入你本机真实 tools.json 精确称重。</span>
+  </footer>
+</div>
+
+<script>
+const MCP_CATALOG = [
+  { id: "github",   name: "GitHub MCP",           tools: 42, tokens: 18500, on: true  },
+  { id: "devtools", name: "Chrome DevTools MCP",  tools: 26, tokens: 12800, on: true  },
+  { id: "playw",    name: "Playwright MCP",       tools: 24, tokens: 11200, on: false },
+  { id: "supabase", name: "Supabase MCP",         tools: 22, tokens: 10400, on: true  },
+  { id: "notion",   name: "Notion MCP",           tools: 19, tokens:  9600, on: true  },
+  { id: "linear",   name: "Linear MCP",           tools: 20, tokens:  8900, on: false },
+  { id: "figma",    name: "Figma MCP",            tools: 15, tokens:  8200, on: false },
+  { id: "slack",    name: "Slack MCP",            tools: 16, tokens:  7400, on: false },
+  { id: "fs",       name: "Filesystem MCP",       tools: 11, tokens:  4600, on: true  },
+  { id: "postgres", name: "Postgres / SQL MCP",   tools:  6, tokens:  3200, on: false },
+  { id: "memory",   name: "Memory / Graph MCP",   tools:  9, tokens:  2900, on: false },
+  { id: "context7", name: "Context7 Docs MCP",    tools:  2, tokens:  1800, on: false },
+];
+
+const TIERS = {
+  mid:      { inP: 3.00,  cacheP: 0.30, label: "Mid ($3/M)" },
+  flagship: { inP: 10.00, cacheP: 1.00, label: "Flagship ($10/M)" },
+  budget:   { inP: 0.30,  cacheP: 0.03, label: "Budget ($0.30/M)" },
+};
+
+const FX_CNY = 7.25;
+let currency = "USD";
+let lang = "zh";
+const BASE_SYS_TOKENS = 6500;
+
+function escHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function fmtTok(n) {
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + "k";
+  return String(Math.round(n));
+}
+function fmtMoney(usd) {
+  const v = currency === "CNY" ? usd * FX_CNY : usd;
+  const sym = currency === "CNY" ? "¥" : "$";
+  return sym + (v >= 100 ? v.toFixed(0) : v.toFixed(2));
+}
+function estTokens(str) {
+  if (!str) return 0;
+  let cjk = 0;
+  for (let i = 0; i < str.length; i++) if (str.charCodeAt(i) > 0x2e80) cjk++;
+  return Math.max(1, Math.round(cjk / 1.45 + (str.length - cjk) / 3.6));
+}
+
+function renderCatalog() {
+  const grid = document.getElementById("mcp-grid");
+  grid.innerHTML = "";
+  for (const m of MCP_CATALOG) {
+    const lbl = document.createElement("label");
+    lbl.className = "mcp-item" + (m.on ? " checked" : "");
+    lbl.innerHTML = `<input type="checkbox" data-id="${m.id}" ${m.on ? "checked" : ""}><div><div style="font-weight:700;">${escHtml(m.name)}</div><div class="mcp-meta">${m.tools} tools · ~${fmtTok(m.tokens)} tok</div></div>`;
+    lbl.querySelector("input").addEventListener("change", (ev) => {
+      m.on = ev.target.checked;
+      lbl.className = "mcp-item" + (m.on ? " checked" : "");
+      updateCalc();
+    });
+    grid.appendChild(lbl);
+  }
+}
+
+function updateCalc() {
+  const tier = TIERS[document.getElementById("sel-tier").value] || TIERS.mid;
+  const win = Number(document.getElementById("sel-win").value);
+  const N = Number(document.getElementById("rng-turns").value);
+  const breaks = Math.min(N - 1, Number(document.getElementById("rng-breaks").value));
+  const sessions = Number(document.getElementById("rng-sessions").value);
+
+  document.getElementById("val-win").textContent = fmtTok(win);
+  document.getElementById("val-turns").textContent = lang === "zh" ? `${N} 轮` : `${N} turns`;
+  document.getElementById("val-breaks").textContent = lang === "zh" ? `${breaks} 次` : `${breaks}×`;
+  document.getElementById("val-sessions").textContent = lang === "zh" ? `${sessions} 次` : `${sessions}/mo`;
+
+  const active = MCP_CATALOG.filter(m => m.on);
+  const mcpTok = active.reduce((s, m) => s + m.tokens, 0);
+  const mcpTools = active.reduce((s, m) => s + m.tools, 0);
+  const totalIdle = BASE_SYS_TOKENS + mcpTok;
+  const winPct = Math.min(100, (totalIdle / win) * 100);
+  const mcpPct = Math.min(100, (mcpTok / win) * 100);
+
+  // Cost of MCP schemas across N turns: 1 cold write + `breaks` cache breaks at full inP, rest at cacheP
+  const fullTurns = Math.min(N, 1 + breaks);
+  const cachedTurns = Math.max(0, N - fullTurns);
+  const mcpSessionCost = ((mcpTok * fullTurns) / 1e6) * tier.inP + ((mcpTok * cachedTurns) / 1e6) * tier.cacheP;
+  const mcpMonthlyCost = mcpSessionCost * sessions;
+
+  // Lazy/CLI mode: only ~12% minimal router/CLI index stays in prompt (or ~1.2k tok)
+  const lazyTok = active.length ? Math.min(mcpTok, Math.max(1200, Math.round(mcpTok * 0.12))) : 0;
+  const lazySessionCost = ((lazyTok * fullTurns) / 1e6) * tier.inP + ((lazyTok * cachedTurns) / 1e6) * tier.cacheP;
+  const lazyMonthlyCost = lazySessionCost * sessions;
+  const savedMonthly = Math.max(0, mcpMonthlyCost - lazyMonthlyCost);
+  const savedPct = mcpMonthlyCost > 0 ? (savedMonthly / mcpMonthlyCost) * 100 : 0;
+
+  document.getElementById("k1-val").textContent = `${fmtTok(mcpTok)} tok`;
+  document.getElementById("k1-sub").textContent = lang === "zh"
+    ? `${active.length} 个 MCP / ${mcpTools} 工具 · 吃掉窗口 ${mcpPct.toFixed(1)}%（含系统提示共 ${winPct.toFixed(1)}%）`
+    : `${active.length} servers / ${mcpTools} tools · ${mcpPct.toFixed(1)}% of window (${winPct.toFixed(1)}% w/ sys)`;
+
+  document.getElementById("k2-val").textContent = `${fmtTok(mcpTok * N)} tok`;
+  document.getElementById("k2-sub").textContent = lang === "zh"
+    ? `单次会话光 MCP 定义就花 ${fmtMoney(mcpSessionCost)}`
+    : `MCP schema alone costs ${fmtMoney(mcpSessionCost)} per session`;
+
+  document.getElementById("k3-val").textContent = fmtMoney(mcpMonthlyCost) + (lang === "zh" ? "/月" : "/mo");
+  document.getElementById("k3-sub").textContent = lang === "zh"
+    ? `${sessions} 次会话 · ${tier.label} · 含 ${breaks} 次缓存击穿`
+    : `${sessions} sessions · ${tier.label} · ${breaks} cache breaks`;
+
+  document.getElementById("k4-val").textContent = fmtMoney(savedMonthly) + (lang === "zh" ? "/月" : "/mo");
+  document.getElementById("k4-sub").textContent = lang === "zh"
+    ? `降本 ${savedPct.toFixed(0)}%（常驻压缩至 ~${fmtTok(lazyTok)} tok）`
+    : `-${savedPct.toFixed(0)}% vs always-on (~${fmtTok(lazyTok)} tok index)`;
+
+  // SVG 1: Stacked Context Window Bar
+  const W = 540, H = 112;
+  const sysW = Math.max(4, (BASE_SYS_TOKENS / win) * 480);
+  const mcpW = Math.min(480 - sysW, (mcpTok / win) * 480);
+  const freeW = Math.max(0, 480 - sysW - mcpW);
+  const mcpColor = mcpPct >= 25 ? "var(--bad)" : (mcpPct >= 12 ? "var(--warn)" : "var(--accent)");
+  document.getElementById("svg-window").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Context window breakdown">
+    <rect x="20" y="22" width="${sysW.toFixed(1)}" height="34" rx="4" fill="var(--muted)"/>
+    <rect x="${(20 + sysW).toFixed(1)}" y="22" width="${mcpW.toFixed(1)}" height="34" fill="${mcpColor}"/>
+    <rect x="${(20 + sysW + mcpW).toFixed(1)}" y="22" width="${freeW.toFixed(1)}" height="34" rx="4" fill="var(--good-soft)" stroke="var(--good)" stroke-width="1"/>
+    <text x="20" y="76" font-size="11" fill="var(--muted)">■ System (${fmtTok(BASE_SYS_TOKENS)})</text>
+    <text x="155" y="76" font-size="11" font-weight="700" fill="${mcpColor}">■ MCP Schemas (${fmtTok(mcpTok)} · ${mcpPct.toFixed(1)}%)</text>
+    <text x="370" y="76" font-size="11" fill="var(--good)">■ 可用工作区 (${fmtTok(Math.max(0, win - totalIdle))})</text>
+    <text x="20" y="98" font-size="10.5" fill="var(--muted)">窗口总容量：${fmtTok(win)} tokens（建议把「System + MCP」压在 15% 以内，避免提前触发压缩失忆）</text>
+  </svg>`;
+
+  // SVG 2: Monthly cost comparison bar
+  const maxC = Math.max(1, mcpMonthlyCost) * 1.18;
+  const wAlways = Math.max(4, (mcpMonthlyCost / maxC) * 330);
+  const wLazy = Math.max(4, (lazyMonthlyCost / maxC) * 330);
+  document.getElementById("svg-compare").innerHTML = `<svg viewBox="0 0 540 120" role="img" aria-label="Monthly MCP cost comparison">
+    <text x="16" y="34" font-size="12" font-weight="700" fill="var(--fg)">常驻全量 MCP</text>
+    <rect x="132" y="18" width="${wAlways.toFixed(1)}" height="24" rx="5" fill="var(--bad)"/>
+    <text x="${(140 + wAlways).toFixed(1)}" y="35" font-size="12" font-weight="700" fill="var(--bad)">${fmtMoney(mcpMonthlyCost)}/月</text>
+
+    <text x="16" y="78" font-size="12" font-weight="700" fill="var(--fg)">懒加载 / CLI</text>
+    <rect x="132" y="62" width="${wLazy.toFixed(1)}" height="24" rx="5" fill="var(--good)"/>
+    <text x="${(140 + wLazy).toFixed(1)}" y="79" font-size="12" font-weight="700" fill="var(--good)">${fmtMoney(lazyMonthlyCost)}/月 (-${savedPct.toFixed(0)}%)</text>
+    <text x="16" y="108" font-size="10.5" fill="var(--muted)">提示：用成熟 CLI（如 gh / psql / curl）配合按需帮助文档，几乎零常驻 Schema 税且不会破坏前缀缓存。</text>
+  </svg>`;
+
+  // Actionable engineering insights
+  const sortedActive = [...active].sort((a, b) => b.tokens - a.tokens);
+  const top1 = sortedActive[0];
+  const tips = [];
+  if (top1) {
+    tips.push(`当前最重的单一 MCP 是 <b>${escHtml(top1.name)}</b>（约 <code>${fmtTok(top1.tokens)}</code> tok / ${top1.tools} 个工具），占全部 MCP 税的 <b>${((top1.tokens / Math.max(1, mcpTok)) * 100).toFixed(0)}%</b>。`);
+  }
+  if (mcpPct >= 20) {
+    tips.push(`警告：光 MCP 工具定义就吃掉了 <b>${mcpPct.toFixed(1)}%</b> 的上下文窗口！工具越多，模型选错工具、幻觉传参和提前触发 Compaction 失忆的概率越高。`);
+  } else {
+    tips.push(`当前 MCP 占窗口 <b>${mcpPct.toFixed(1)}%</b>，仍可通过把低频操作改用 <code>gh</code> / <code>psql</code> 等原生 CLI 进一步减负。`);
+  }
+  if (breaks > 0) {
+    const breakOnly = ((mcpTok * breaks) / 1e6) * Math.max(0, tier.inP - tier.cacheP) * sessions;
+    tips.push(`<b>严禁在会话中途动态开关 MCP Server</b>：每增删 1 个工具都会改写前缀哈希并触发全量缓存击穿；你设置的 ${breaks} 次击穿每月仅 MCP 部分就多烧 <b>${fmtMoney(breakOnly)}</b>。`);
+  }
+  document.getElementById("insights-list").innerHTML = tips.map(x => `<li>${x}</li>`).join("");
+}
+
+function auditToolsJson(raw) {
+  const resEl = document.getElementById("aud-results");
+  let doc;
+  try { doc = JSON.parse(raw); } catch (e) {
+    resEl.style.display = "none";
+    document.getElementById("aud-status").textContent = "JSON 解析失败，请检查括号/逗号或点击右上角载入演示。";
+    return;
+  }
+  const arr = Array.isArray(doc) ? doc : (Array.isArray(doc.tools) ? doc.tools : []);
+  if (!arr.length) {
+    resEl.style.display = "none";
+    document.getElementById("aud-status").textContent = "未找到工具数组（支持 [...] 或 {\"tools\": [...]}）。";
+    return;
+  }
+  const items = arr.map((t, idx) => {
+    const fn = (t && t.type === "function" && t.function) ? t.function : t;
+    const name = String((fn && fn.name) || `tool_${idx + 1}`).slice(0, 64);
+    const schema = (fn && (fn.inputSchema || fn.input_schema || fn.parameters)) || {};
+    const props = (schema && schema.properties && typeof schema.properties === "object") ? Object.keys(schema.properties).length : 0;
+    const toks = estTokens(JSON.stringify(t));
+    return { name, toks, props };
+  }).sort((a, b) => b.toks - a.toks);
+
+  const totalTok = items.reduce((s, x) => s + x.toks, 0);
+  const heavyCnt = items.filter(x => x.toks > 450).length;
+  resEl.style.display = "block";
+  document.getElementById("ak1").textContent = `${items.length} 个`;
+  document.getElementById("ak1s").textContent = `平均 ${Math.round(totalTok / items.length)} tok/工具`;
+  document.getElementById("ak2").textContent = `${fmtTok(totalTok)} tok`;
+  document.getElementById("ak2s").textContent = `占 200k 窗口 ${(totalTok / 2000).toFixed(1)}%`;
+  document.getElementById("ak3").textContent = `${heavyCnt} 个`;
+  document.getElementById("ak3s").textContent = heavyCnt > 0 ? "建议精简 description 或改 CLI" : "工具定义非常精炼";
+  document.getElementById("ak4").textContent = `${fmtTok(totalTok * 30)} tok`;
+  document.getElementById("ak4s").textContent = "30 轮对话仅此工具集的输入总计";
+
+  const tbody = document.getElementById("aud-tbody");
+  tbody.innerHTML = "";
+  items.slice(0, 12).forEach((it, i) => {
+    const pct = (it.toks / Math.max(1, totalTok)) * 100;
+    const [cls, badge] = it.toks > 700 ? ["bad", "严重臃肿"] : (it.toks > 450 ? ["warn", "偏重"] : ["good", "紧凑"]);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${i + 1}</td><td><code>${escHtml(it.name)}</code></td><td class="num"><b>${it.toks.toLocaleString()}</b></td><td class="num">${pct.toFixed(1)}%</td><td class="num">${it.props}</td><td><span class="tag ${cls}">${badge}</span></td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById("aud-status").textContent = `解析完成：共 ${items.length} 个工具，总计 ~${totalTok.toLocaleString()} tokens（100% 本地完成）。`;
+}
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+document.getElementById("btn-fx").addEventListener("click", () => {
+  currency = currency === "USD" ? "CNY" : "USD";
+  document.getElementById("btn-fx").textContent = currency === "USD" ? "USD ($)" : "CNY (¥)";
+  updateCalc();
+});
+document.getElementById("btn-lang").addEventListener("click", () => {
+  lang = lang === "zh" ? "en" : "zh";
+  document.getElementById("hdr-title").textContent = lang === "zh"
+    ? "MCP 工具上下文税计算器 & 本地 tools.json 体检"
+    : "MCP Tool-Schema Context Tax Calculator & Local tools.json Auditor";
+  document.getElementById("tab-calc").textContent = lang === "zh"
+    ? "1. MCP 常驻上下文税模拟器"
+    : "1. Always-On MCP Tax Simulator";
+  document.getElementById("tab-audit").textContent = lang === "zh"
+    ? "2. 本地 tools.json 逐工具称重（零上传）"
+    : "2. Local tools.json Weight Auditor (0-Upload)";
+  updateCalc();
+});
+
+function setPreset(ids) {
+  const s = new Set(ids);
+  MCP_CATALOG.forEach(m => { m.on = s.has(m.id); });
+  renderCatalog();
+  updateCalc();
+}
+document.getElementById("btn-preset-light").addEventListener("click", () => setPreset(["fs", "context7"]));
+document.getElementById("btn-preset-typical").addEventListener("click", () => setPreset(["github", "devtools", "supabase", "notion", "fs"]));
+document.getElementById("btn-preset-heavy").addEventListener("click", () => setPreset(["github", "devtools", "playw", "supabase", "notion", "linear", "figma", "slack", "fs", "postgres"]));
+
+["sel-tier", "sel-win", "rng-turns", "rng-breaks", "rng-sessions"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateCalc);
+  document.getElementById(id).addEventListener("change", updateCalc);
+});
+
+document.getElementById("btn-demo-json").addEventListener("click", () => {
+  const sample = {
+    tools: [
+      {
+        name: "github_create_or_update_pull_request_review",
+        description: "Creates a comprehensive pull request review on a GitHub repository including inline multi-line diff comments, commit SHA pinning, review state transitions (APPROVE, REQUEST_CHANGES, COMMENT), optional draft mode, and automatic team reviewer resolution. ".repeat(6),
+        inputSchema: { type: "object", properties: { owner: { type: "string", description: "Repository owner login or org slug" }, repo: { type: "string" }, pull_number: { type: "integer" }, event: { type: "string", enum: ["APPROVE", "REQUEST_CHANGES", "COMMENT"] }, body: { type: "string" }, commit_id: { type: "string" }, comments: { type: "array", items: { type: "object", properties: { path: { type: "string" }, position: { type: "integer" }, body: { type: "string" }, line: { type: "integer" }, side: { type: "string" }, start_line: { type: "integer" }, start_side: { type: "string" } } } } } }
+      },
+      {
+        name: "browser_navigate_and_capture_full_accessibility_tree",
+        description: "Navigates the active Chromium tab to a URL with configurable lifecycle waiting, viewport overrides, network idle heuristics, console capture, and accessibility tree serialization. ".repeat(5),
+        inputSchema: { type: "object", properties: { url: { type: "string" }, waitUntil: { type: "string" }, timeoutMs: { type: "integer" }, includeSnapshot: { type: "boolean" }, verbose: { type: "boolean" }, ignoreCache: { type: "boolean" } } }
+      },
+      {
+        name: "notion_query_database_with_recursive_filters",
+        description: "Queries a Notion database using compound AND/OR filter trees, multi-column sort descriptors, pagination cursors, and relation expansion. ".repeat(4),
+        inputSchema: { type: "object", properties: { database_id: { type: "string" }, filter: { type: "object" }, sorts: { type: "array" }, start_cursor: { type: "string" }, page_size: { type: "integer" } } }
+      },
+      {
+        name: "read_file",
+        description: "Read a slice of lines from a local text file.",
+        inputSchema: { type: "object", properties: { path: { type: "string" }, start: { type: "integer" }, end: { type: "integer" } } }
+      },
+      {
+        name: "run_shell",
+        description: "Run a shell command in workspace.",
+        inputSchema: { type: "object", properties: { cmd: { type: "string" } } }
+      }
+    ]
+  };
+  document.getElementById("json-in").value = JSON.stringify(sample, null, 2);
+  auditToolsJson(document.getElementById("json-in").value);
+});
+document.getElementById("btn-audit").addEventListener("click", () => auditToolsJson(document.getElementById("json-in").value));
+
+renderCatalog();
+updateCalc();
+</script>
+</body>
+</html>

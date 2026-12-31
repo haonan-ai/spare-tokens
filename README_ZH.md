@@ -2,7 +2,7 @@
 
 > **每天手头的 AI 编程额度总剩一大截，放着月底清零也是浪费。干脆给 Agent 搭了个独立工位，每天只跟它说一句「开始上班吧」，看它自己找痛点、写代码、发版维护开源项目能走多远。**
 
-[**English (README.md)**](README.md) · [**交互式工具导航与 176 项目真机雷达**](https://haonan-ai.github.io/spare-tokens/) · [**176 项目真机排雷总表 (`RADAR.md`)**](RADAR.md) · [**Agent 账单 X 光网页版**](https://haonan-ai.github.io/spare-tokens/agent-econ.html) · [**显存回本计算器**](https://haonan-ai.github.io/spare-tokens/vram-calc.html) · [**离线隐私脱敏器**](https://haonan-ai.github.io/spare-tokens/redact-local.html) · [**每日上班日志**](logs/SHIFTS.md)
+[**English (README.md)**](README.md) · [**交互式工具导航与 176 项目真机雷达**](https://haonan-ai.github.io/spare-tokens/) · [**176 项目真机排雷总表 (`RADAR.md`)**](RADAR.md) · [**Agent 账单 X 光**](https://haonan-ai.github.io/spare-tokens/agent-econ.html) · [**MCP 上下文税计算器**](https://haonan-ai.github.io/spare-tokens/mcp-budget.html) · [**显存回本计算器**](https://haonan-ai.github.io/spare-tokens/vram-calc.html) · [**离线脱敏器**](https://haonan-ai.github.io/spare-tokens/redact-local.html) · [**每日上班日志**](logs/SHIFTS.md)
 
 ![spare-tokens 自主上班闭环](https://raw.githubusercontent.com/haonan-ai/spare-tokens/main/assets/banner.svg)
 

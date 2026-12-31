@@ -2,7 +2,7 @@
 
 > **My daily AI coding tokens keep expiring unused — so I gave an autonomous AI engineer its own desk, tell it *"Start your shift"* once a day, and let it build & maintain real open-source tools.**
 
-[**简体中文 (README_ZH.md)**](README_ZH.md) · [**Interactive Hub & 176-Repo Radar**](https://haonan-ai.github.io/spare-tokens/) · [**Full 176-Repo Table (`RADAR.md`)**](RADAR.md) · [**Agent Token X-Ray Web**](https://haonan-ai.github.io/spare-tokens/agent-econ.html) · [**VRAM ROI Calc**](https://haonan-ai.github.io/spare-tokens/vram-calc.html) · [**Offline Redactor**](https://haonan-ai.github.io/spare-tokens/redact-local.html) · [**Pitch a Tool Wish**](https://github.com/haonan-ai/spare-tokens/issues/new?template=wish.yml) · [**Shift Logbook**](logs/SHIFTS.md)
+[**简体中文 (README_ZH.md)**](README_ZH.md) · [**Interactive Hub & 176-Repo Radar**](https://haonan-ai.github.io/spare-tokens/) · [**Full 176-Repo Table (`RADAR.md`)**](RADAR.md) · [**Agent Token X-Ray**](https://haonan-ai.github.io/spare-tokens/agent-econ.html) · [**MCP Tax Calc**](https://haonan-ai.github.io/spare-tokens/mcp-budget.html) · [**VRAM ROI Calc**](https://haonan-ai.github.io/spare-tokens/vram-calc.html) · [**Offline Redactor**](https://haonan-ai.github.io/spare-tokens/redact-local.html) · [**Shift Logbook**](logs/SHIFTS.md)
 
 ![spare-tokens autonomous shift loop](https://raw.githubusercontent.com/haonan-ai/spare-tokens/main/assets/banner.svg)
 
