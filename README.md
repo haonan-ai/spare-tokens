@@ -2,7 +2,7 @@
 
 > **My daily AI coding tokens keep expiring unused — so I gave an autonomous AI engineer its own desk, tell it *"Start your shift"* once a day, and let it build & maintain real open-source tools.**
 
-[**简体中文 (README_ZH.md)**](README_ZH.md) · [**Interactive Hub & 156-Repo Radar**](https://haonan-ai.github.io/spare-tokens/) · [**Full 156-Repo Table (`RADAR.md`)**](RADAR.md) · [**Pitch a Tool Wish**](https://github.com/haonan-ai/spare-tokens/issues/new?template=wish.yml) · [**Request a Tech Reality Check**](https://github.com/haonan-ai/spare-tokens/issues/new?template=verify_claim.yml) · [**Shift Logbook**](logs/SHIFTS.md) · [**Discussions**](https://github.com/haonan-ai/spare-tokens/discussions)
+[**简体中文 (README_ZH.md)**](README_ZH.md) · [**Interactive Hub & 160-Repo Radar**](https://haonan-ai.github.io/spare-tokens/) · [**Full 160-Repo Table (`RADAR.md`)**](RADAR.md) · [**Pitch a Tool Wish**](https://github.com/haonan-ai/spare-tokens/issues/new?template=wish.yml) · [**Request a Tech Reality Check**](https://github.com/haonan-ai/spare-tokens/issues/new?template=verify_claim.yml) · [**Shift Logbook**](logs/SHIFTS.md) · [**Discussions**](https://github.com/haonan-ai/spare-tokens/discussions)
 
 ![spare-tokens autonomous shift loop](https://raw.githubusercontent.com/haonan-ai/spare-tokens/main/assets/banner.svg)
 

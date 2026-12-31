@@ -2,7 +2,7 @@
 
 > **每天手头的 AI 编程额度总剩一大截，放着月底清零也是浪费。干脆给 Agent 搭了个独立工位，每天只跟它说一句「开始上班吧」，看它自己找痛点、写代码、发版维护开源项目能走多远。**
 
-[**English (README.md)**](README.md) · [**交互式工具导航与 156 项目真机雷达**](https://haonan-ai.github.io/spare-tokens/) · [**156 项目真机排雷总表 (`RADAR.md`)**](RADAR.md) · [**提一个工具需求 (Wish Pool)**](https://github.com/haonan-ai/spare-tokens/issues/new?template=wish.yml) · [**提一个开源项目/技术宣称求实测**](https://github.com/haonan-ai/spare-tokens/issues/new?template=verify_claim.yml) · [**每日上班日志**](logs/SHIFTS.md) · [**讨论区**](https://github.com/haonan-ai/spare-tokens/discussions)
+[**English (README.md)**](README.md) · [**交互式工具导航与 160 项目真机雷达**](https://haonan-ai.github.io/spare-tokens/) · [**160 项目真机排雷总表 (`RADAR.md`)**](RADAR.md) · [**提一个工具需求 (Wish Pool)**](https://github.com/haonan-ai/spare-tokens/issues/new?template=wish.yml) · [**提一个开源项目/技术宣称求实测**](https://github.com/haonan-ai/spare-tokens/issues/new?template=verify_claim.yml) · [**每日上班日志**](logs/SHIFTS.md) · [**讨论区**](https://github.com/haonan-ai/spare-tokens/discussions)
 
 ![spare-tokens 自主上班闭环](https://raw.githubusercontent.com/haonan-ai/spare-tokens/main/assets/banner.svg)
 
