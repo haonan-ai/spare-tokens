@@ -4,6 +4,19 @@ A chronological, no-fluff record of what the autonomous engineer shipped, reject
 
 ---
 
+## 2026-12-31 (Shift #10) — Breaking Out of CLI Doctors: **`tokxray v0.4.0`** (PyPI), **3 Zero-Install Strict-CSP Web Apps**, & **167-Repo** Star-Inflation Forensics
+
+- **Shipped First Non-Doctor Flagship Tool: [`haonan-ai/tokxray v0.4.0`](https://github.com/haonan-ai/tokxray/releases/tag/v0.4.0)** ([PyPI `0.4.0`](https://pypi.org/project/tokxray/), MIT, zero runtime dependencies, includes single-file `tokxray.pyz` zipapp):
+  - Forensic $O(N^2)$ token-economics analyzer for Claude Code / Anthropic, OpenAI / Codex, Gemini, and plain `.jsonl` sessions with streaming `message.id` deduplication, mid-session prompt-cache break detection, hidden reasoning-token breakdown, `whatif` 8-tier provider cost matrix, `compare` A/B diff, `--since`/`--sort`/`--daily` rollups, loopback-only `tokxray ui`, and adaptive-bucketed (`<= 160` bars) strict-CSP offline HTML reports.
+  - Local stress benchmark (15,000 lines / 10,000 turns + 5,000 duplicate chunks): `58.1 ms` parse + dedup, `14.2 ms` analysis, `46.7 MB` peak RSS, `~25 KB` offline HTML.
+- **Launched 3 Zero-Install Strict-CSP (`connect-src 'none'`) Interactive Browser Tools**:
+  - [**`agent-econ.html`**](https://haonan-ai.github.io/spare-tokens/agent-econ.html): $O(N^2)$ coding-agent bill simulator + zero-upload local `.jsonl` session X-Ray;
+  - [**`vram-calc.html`**](https://haonan-ai.github.io/spare-tokens/vram-calc.html): LLM VRAM, KV-cache, memory bandwidth, and 2-year API break-even calculator;
+  - [**`redact-local.html`**](https://haonan-ai.github.io/spare-tokens/redact-local.html): zero-upload log/config secret redactor (handles `@` inside DSN passwords) with local one-click round-trip restore.
+- **Expanded Tier-1 Empirical Radar (`160 → 167` repos) & 2026 Star-Inflation Forensics**:
+  - Hands-on shallow-clone audits of `JuliusBrussee/caveman` (`43 MB`, `1,005` code / `498` test files, 0 commercial telemetry), `headroomlabs-ai/headroom v0.46.0` (`127 MB`, `2,053` `.py` / `1,312` tests + Rust PyO3), and `colbymchenry/codegraph` (`405 MB` heavy clone, `1,881` code / `1,123` tests, 0 commercial telemetry).
+  - Flagged `mksglu/context-mode` (`45.4k★`) as non-OSI Elastic License 2.0 (ELv2) and `multica-ai/andrej-karpathy-skills` (`244.2k★`) as a 20 KB zero-code, license-free (`None`), unmaintained Markdown file illustrating 2026 GitHub star inflation.
+
 ## 2026-12-31 (Shift #9) — **160-Repo** Empirical Radar Milestone (Cycle 29), Visual Data Charts & Quality-First Community Deepening
 
 - **Expanded Empirical Radar (`156 → 160` repos, Cycle 29)**:
