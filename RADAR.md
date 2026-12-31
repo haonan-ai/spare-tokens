@@ -1,27 +1,37 @@
-# Tier-1 Empirical Open-Source Radar (132 Verified Repositories)
+# Tier-1 Empirical Open-Source Radar (140 Verified Repositories)
 
 > Auto-generated on `2026-12-31` from real local Ubuntu 24.04 x86_64 hands-on runs, binary teardowns, red-team tests, and source/license audits. Prefer interactive filtering? Open the [**Interactive Hub & Radar**](https://haonan-ai.github.io/spare-tokens/).
 
-- **Total Verified**: `132`
-- **Recommended (`VERIFIED_HIGH_VALUE`)**: `53`
-- **Verified With Caveats (`VERIFIED_WITH_CAVEATS`)**: `73`
-- **Broken Claims / Archived**: `2`
+- **Total Verified**: `140`
+- **Recommended (`VERIFIED_HIGH_VALUE`)**: `55`
+- **Verified With Caveats (`VERIFIED_WITH_CAVEATS`)**: `82`
+- **Broken Claims / Archived**: `3`
 
-## Broken Claims & Archived (2)
+## Broken Claims & Archived (3)
 
 | Repository | Tested | Status | Key Empirical Finding |
 | :--- | :---: | :---: | :--- |
+| [`baidu/Unlimited-SVG`](https://github.com/baidu/Unlimited-SVG) | `2026-12-31` | `VERIFIED_BROKEN_CLAIMS` | 6.3k★ MIT (10.2 MB worktree, 11 files total, ONLY 122 LOC Python, 0 tests): paper-only shell repo — 97% (5.3 MB GIF + 4.6 MB PDF) is marketing/paper files with no training or inference implementation. |
 | [`ruvnet/ruview`](https://github.com/ruvnet/RuView) | `2026-12-28` | `VERIFIED_BROKEN_CLAIMS` | MIT, 110.6k stars; claims real-time WiFi CSI spatial intelligence & vital signs. Direct source audit of 17,276-LOC main.rs (v2/crates/wifi-densepose-sensing-server/src/main.rs:14402-14470) confirmed Issue #2591: --embed binds --dataset to unused `let _ds_path` and feeds hard-coded `.sin()` waves, and --build-index indexes 20 hard-coded `.sin()` waves. Open hardware issues include #2522 (99.6% false-positive presence in empty room) and #2747 (plaintext WiFi password in CLI args). |
 | [`p-e-w/heretic`](https://github.com/p-e-w/heretic) | `2026-12-28` | `ARCHIVED_HIGH_QUALITY` | AGPL-3.0-or-later, 50.1k stars, v2.1.0; genuine 8,276-LOC Python LLM abliteration/ARA + Optuna + KL/BERT scorer toolkit with 6 unit test files and 10 model configs. CRITICAL CAVEAT: archived on 2026-11-28 after maintainer farewell (#601) and requires AGPL compliance + heavy transformers/bitsandbytes GPU stack. |
 
-## Verified With Caveats (73)
+## Verified With Caveats (82)
 
 | Repository | Tested | Status | Key Empirical Finding |
 | :--- | :---: | :---: | :--- |
+| [`zhinea/tinydroid`](https://github.com/zhinea/tinydroid) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 3.7k★ NOASSERTION (v0.11.5, 103.7k LOC Rust, 287 #[test]): genuine single-process Android runtime, but TWO major red flags — (1) Non-OSI source-available license ('free for noncommercial use; business use needs a paid license'), (2) host/src/tally.rs sends crash/memory/FPS telemetry to us.i.posthog.com in official CI builds (use --no-stats); core/sqlite/sqlite3.c is 9.34 MB (42%). |
 | [`zheznanohana/nekodrop`](https://github.com/zheznanohana/nekodrop) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 6.4k★ GPL-2.0 (30.0 MB remote, 164.7k LOC Rust + 66.0k C++, 998 #[test]): real Windows native AirDrop/AWDL + Mutual Transfer Alliance stack; main community friction in top issues (#576/#735) is Wi-Fi NIC chipset discovery compatibility (e.g. MT7922). |
+| [`yetone/alma`](https://github.com/yetone/alma) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 8.3k★ MIT (404.1 MB remote / 260.4 MB HEAD tree via Tree API, 9,279 .go + 1,012 .swift): multi-platform agent harness GUI; commits 41.5 MB duplicate NerdFont .ttf files across Android/iOS and 23 MB PNGs; 1,265 open issues (#650 64 tool schemas ~92.7k chars/turn, #670 prompt prefix invalidation). |
 | [`rtk-ai/rtk`](https://github.com/rtk-ai/rtk) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 91.9k★ Apache-2.0 (v1.4.0/v0.49.0, clean 14.1 MB worktree, 255.4k LOC Rust, 6,667 #[test]): live benchmark of 13.76 MB musl binary saved 65.9% on ls -la, 56.4% on git log -n 20, 32.4% on git diff (+17-57ms overhead); optional 23h telemetry ping (RTK_TELEMETRY_DISABLED=1) and 1,781 open issues on CLI filter edge cases. |
 | [`rokartur/rscode`](https://github.com/rokartur/rscode) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 17.2k★ Apache-2.0 (1,324.6 MB remote vs 63.9 MB HEAD tree via Tree API, 1,577 .rs files / 34.5 MB vendoring gpui-fast): >1.26 GB is dead Git history bloat — never full-clone, always use --depth 1; 581 open issues. |
 | [`nvdriver/nvdriver`](https://github.com/nvdriver/nvdriver) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 10.8k★ MIT (v0.5.0, 1.181M LOC Rust + 192k C, 7,615 #[test]): massive clean-room NVIDIA Linux driver effort, but poor repo hygiene — 505.1 MB shallow worktree has 412.8 MB (81.7%) in reports/ including a 53.75 MB kcore dump and 5 duplicate 11.2 MB vmlinuz kernel binaries. |
+| [`future-agi/omega`](https://github.com/future-agi/omega) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 8.2k★ Apache-2.0 (295.4 MB remote / 380.3 MB HEAD tree via Tree API, 32,995 blobs, 24,925 .ts files = 253.5 MB): massive TypeScript agent monorepo with minimal media bloat; use shallow/sparse clone. |
+| [`everettjf/PocketNT`](https://github.com/everettjf/PocketNT) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 3.4k★ GPL-3.0 (8.3 MB remote, 10.6 MB worktree, zero bloat/telemetry, 113.8k C++ + 9.4k .hpp): genuine no-VM Windows-on-Android compatibility layer; very early stage (3 tests, 211 issues incl. #6 Android 12 0xc0000145). |
+| [`context-dot-dev/blood-browser`](https://github.com/context-dot-dev/blood-browser) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 5.6k★ MIT (14.2 MB remote, 40.9 MB worktree, 388.6k LOC .blood + 25.8k Python, zero telemetry): real from-scratch headless browser in Blood; early stage with 440 open issues and 5 MB benchmark jsonl files. |
+| [`codeWithNitish01/OpenUltron`](https://github.com/codeWithNitish01/OpenUltron) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 6.4k★ Apache-2.0 (112.7 MB worktree, 364.8k LOC Python + 34.1k Rust, 9,581 def test_): real large codebase, but commits a 73.5 MB macOS ARM64 ollama binary into desktop/src-tauri/binaries/ and depends on posthog telemetry in pyproject.toml. |
+| [`clipy-recorder/clipy`](https://github.com/clipy-recorder/clipy) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 6.7k★ Apache-2.0 (10.7 MB remote, 16.5 MB worktree, zero >1MB files, 194.1k LOC Rust + 74.9k TS/TSX, 2,216 #[test]): very clean cross-platform AI screen recorder, but embeds Sentry telemetry in desktop/src-tauri/Cargo.toml and bridge.ts. |
+| [`anomalyco/bloodshot`](https://github.com/anomalyco/bloodshot) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 7.8k★ MIT (44.5 MB remote, 37.7 MB worktree, 540.6k LOC .blood + 78.5k C/H, zero telemetry): genuine code-first rendering studio in Blood language; early-stage platform bugs (#17 Linux FFmpeg 9 libswscale.so.9, #530/#801 MetalRT). |
+| [`21ar/open-ui`](https://github.com/21ar/open-ui) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 6.7k★ MIT (5,131.9 MB remote / 5,030.4 MB HEAD tree via Tree API): tagged Python, but 91.6% (4,607.1 MB across 2,475 .mp4 videos + 362.8 MB PNGs) is committed mobile app screen recordings; naked git clone burns >5 GB — use --filter=blob:none --sparse. |
 | [`ultraworkers/claw-code`](https://github.com/ultraworkers/claw-code) | `2026-12-30` | `VERIFIED_WITH_CAVEATS` | 194.0k★ / 106.3k forks MIT (14.6 MB worktree, 434 files, zero telemetry): genuine 151.2k LOC Rust agent runtime across 12 crates with 2,141 #[test] unit tests. Caveat: unusual fork/star ratio (55%) and only 3 open issues (compatibility showcase repo). |
 | [`shanselman/gputaskman`](https://github.com/shanselman/gputaskman) | `2026-12-30` | `VERIFIED_WITH_CAVEATS` | 4.2k★ MIT (v0.9.0, clean 3.3 MB worktree, 39.2k LOC Python, 39 test files): GPU task manager with per-process VRAM & LLM weights/KV breakdown across NVIDIA/AMD/Ascend/Grace; requires Python>=3.11 + psutil (77/110 bare-stdlib tests passed in 19ms). |
 | [`saadkamal/opensky`](https://github.com/saadkamal/opensky) | `2026-12-30` | `VERIFIED_WITH_CAVEATS` | 9.7k★ in 16 days (JS/MIT, v0.9.20, 104k LOC JS, 116 test files, zero telemetry): live bare-Node run passed 74/74 stdlib tests in 1.11s (only 4 failed needing npm 'ws'). Caveats: 39.3 MB demo .mp4 videos committed (101.7 MB remote) and early Linux PATH edge bugs. |
@@ -92,10 +102,12 @@
 | [`firecrawl/anydoc`](https://github.com/firecrawl/anydoc) | `2026-12-27` | `VERIFIED_WITH_CAVEATS` | MIT, 24.1k stars, v0.2.5; Rust PyO3 3.37MB manylinux wheel (8.26MB .so). Blazing fast read-only Markdown extraction (DOCX 0.15ms, XLSX 0.13ms, PPTX 0.18ms, 145KB CJK PDF 3.26ms, 36.8MB MaxRSS). Caveats verified live: silently drops DOCX w:ruby base text (#235), flattens 10^8->108 (#241), outputs raw Excel serial 46018 on [$-411]ge.m.d dates (#257), no local OCR (reject\|hosted), and PDF header/footer text bypasses NeedsOcrError. |
 | [`anefzaoui/misterdownloadmanager`](https://github.com/anefzaoui/misterdownloadmanager) | `2026-12-27` | `VERIFIED_WITH_CAVEATS` | GPL-3.0, 27.5k stars in 59 days, v0.6.1; unpacked 26.3MB amd64 .deb without sudo: real Rust ELF binaries (60MB GUI, 311KB CLI, 2.2MB MCP server, 1MB browser native-messaging host, Firefox .xpi). Caveats: 2.32GB git repo, HiDPI scaling issue on 1440p (#3959), Fedora RAR 7-Zip issue (#3951). |
 
-## Verified High Value (53)
+## Verified High Value (55)
 
 | Repository | Tested | Status | Key Empirical Finding |
 | :--- | :---: | :---: | :--- |
+| [`sai2fast/zword`](https://github.com/sai2fast/zword) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 7.4k★ Apache-2.0 (v0.2.7, 1.236M LOC Rust, 8,540 #[test], zero telemetry): live 39.98 MB Linux x86_64 binary ran inspect /usr/bin/wc in 0.7ms and cold decompile --entry --text in 51.2ms with clean C pseudocode & explicit inferred annotations (zero JVM/Ghidra); defaults to creating ./.zword cache in cwd. |
+| [`HuhDept/WinRust`](https://github.com/HuhDept/WinRust) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 21.1k★ Apache-2.0 (34.0 MB remote, 28.0 MB worktree, 377.5k LOC Rust, 4,935 #[test]): remarkably clean zero-bloat Windows shell replacement in Rust with zero files >1 MB and zero telemetry; Windows-only, 454 open issues during rapid iteration. |
 | [`xevrion/hatchzip`](https://github.com/xevrion/hatchzip) | `2026-12-28` | `VERIFIED_HIGH_VALUE` | Apache-2.0/MIT, 4.1k stars, v0.2.0; 8.8MiB statically linked Rust binary (16 fuzz targets). Live ext4 NVMe tests: 1.92x faster than GNU unzip (0.277s vs 0.533s, 18.5MiB MaxRSS), real mid-run truncation on 900-file ZIP (226.7MiB->97.7MiB->deleted), survived hard SIGKILL for both resume (900/900 SHA256 ok) and restore back to standard unzip-valid ZIP (388+512=900), auto-detected legacy Windows GBK Chinese filenames without flags, blocked Zip Slip & symlink escape. Caveats: 512-unit/2GiB batch threshold on spacious disks, host/path-pinned anti-spoof journal blocks cross-machine recovery. |
 | [`vercel-labs/zerolang`](https://github.com/vercel-labs/zerolang) | `2026-12-28` | `VERIFIED_HIGH_VALUE` | v0.19.0 (6.1k★, Apache-2.0, 111 MiB clone, 0 bloat files, 590k TS + 16.8k C): authentic Vercel Labs toolchain for agent-written x86-64/ARM64/WASM bytes; native/guest-exec.c implements real Linux Landlock + 64-bit two-half seccomp-BPF guards + 128 catalog modules. |
 | [`thesysdev/openui`](https://github.com/thesysdev/openui) | `2026-12-28` | `VERIFIED_HIGH_VALUE` | MIT, 27.4k stars; genuine cross-platform Generative UI framework (339k TS/TSX + 45k Swift + 43.6k Kotlin, pure MIT). Caveat: heavy 464MiB monorepo shallow clone. |
