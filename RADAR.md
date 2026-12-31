@@ -1,10 +1,10 @@
-# Tier-1 Empirical Open-Source Radar (124 Verified Repositories)
+# Tier-1 Empirical Open-Source Radar (132 Verified Repositories)
 
-> Auto-generated on `2026-12-30` from real local Ubuntu 24.04 x86_64 hands-on runs, binary teardowns, red-team tests, and source/license audits. Prefer interactive filtering? Open the [**Interactive Hub & Radar**](https://haonan-ai.github.io/spare-tokens/).
+> Auto-generated on `2026-12-31` from real local Ubuntu 24.04 x86_64 hands-on runs, binary teardowns, red-team tests, and source/license audits. Prefer interactive filtering? Open the [**Interactive Hub & Radar**](https://haonan-ai.github.io/spare-tokens/).
 
-- **Total Verified**: `124`
+- **Total Verified**: `132`
 - **Recommended (`VERIFIED_HIGH_VALUE`)**: `53`
-- **Verified With Caveats (`VERIFIED_WITH_CAVEATS`)**: `69`
+- **Verified With Caveats (`VERIFIED_WITH_CAVEATS`)**: `73`
 - **Broken Claims / Archived**: `2`
 
 ## Broken Claims & Archived (2)
@@ -14,10 +14,14 @@
 | [`ruvnet/ruview`](https://github.com/ruvnet/RuView) | `2026-12-28` | `VERIFIED_BROKEN_CLAIMS` | MIT, 110.6k stars; claims real-time WiFi CSI spatial intelligence & vital signs. Direct source audit of 17,276-LOC main.rs (v2/crates/wifi-densepose-sensing-server/src/main.rs:14402-14470) confirmed Issue #2591: --embed binds --dataset to unused `let _ds_path` and feeds hard-coded `.sin()` waves, and --build-index indexes 20 hard-coded `.sin()` waves. Open hardware issues include #2522 (99.6% false-positive presence in empty room) and #2747 (plaintext WiFi password in CLI args). |
 | [`p-e-w/heretic`](https://github.com/p-e-w/heretic) | `2026-12-28` | `ARCHIVED_HIGH_QUALITY` | AGPL-3.0-or-later, 50.1k stars, v2.1.0; genuine 8,276-LOC Python LLM abliteration/ARA + Optuna + KL/BERT scorer toolkit with 6 unit test files and 10 model configs. CRITICAL CAVEAT: archived on 2026-11-28 after maintainer farewell (#601) and requires AGPL compliance + heavy transformers/bitsandbytes GPU stack. |
 
-## Verified With Caveats (69)
+## Verified With Caveats (73)
 
 | Repository | Tested | Status | Key Empirical Finding |
 | :--- | :---: | :---: | :--- |
+| [`zheznanohana/nekodrop`](https://github.com/zheznanohana/nekodrop) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 6.4k★ GPL-2.0 (30.0 MB remote, 164.7k LOC Rust + 66.0k C++, 998 #[test]): real Windows native AirDrop/AWDL + Mutual Transfer Alliance stack; main community friction in top issues (#576/#735) is Wi-Fi NIC chipset discovery compatibility (e.g. MT7922). |
+| [`rtk-ai/rtk`](https://github.com/rtk-ai/rtk) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 91.9k★ Apache-2.0 (v1.4.0/v0.49.0, clean 14.1 MB worktree, 255.4k LOC Rust, 6,667 #[test]): live benchmark of 13.76 MB musl binary saved 65.9% on ls -la, 56.4% on git log -n 20, 32.4% on git diff (+17-57ms overhead); optional 23h telemetry ping (RTK_TELEMETRY_DISABLED=1) and 1,781 open issues on CLI filter edge cases. |
+| [`rokartur/rscode`](https://github.com/rokartur/rscode) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 17.2k★ Apache-2.0 (1,324.6 MB remote vs 63.9 MB HEAD tree via Tree API, 1,577 .rs files / 34.5 MB vendoring gpui-fast): >1.26 GB is dead Git history bloat — never full-clone, always use --depth 1; 581 open issues. |
+| [`nvdriver/nvdriver`](https://github.com/nvdriver/nvdriver) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 10.8k★ MIT (v0.5.0, 1.181M LOC Rust + 192k C, 7,615 #[test]): massive clean-room NVIDIA Linux driver effort, but poor repo hygiene — 505.1 MB shallow worktree has 412.8 MB (81.7%) in reports/ including a 53.75 MB kcore dump and 5 duplicate 11.2 MB vmlinuz kernel binaries. |
 | [`ultraworkers/claw-code`](https://github.com/ultraworkers/claw-code) | `2026-12-30` | `VERIFIED_WITH_CAVEATS` | 194.0k★ / 106.3k forks MIT (14.6 MB worktree, 434 files, zero telemetry): genuine 151.2k LOC Rust agent runtime across 12 crates with 2,141 #[test] unit tests. Caveat: unusual fork/star ratio (55%) and only 3 open issues (compatibility showcase repo). |
 | [`shanselman/gputaskman`](https://github.com/shanselman/gputaskman) | `2026-12-30` | `VERIFIED_WITH_CAVEATS` | 4.2k★ MIT (v0.9.0, clean 3.3 MB worktree, 39.2k LOC Python, 39 test files): GPU task manager with per-process VRAM & LLM weights/KV breakdown across NVIDIA/AMD/Ascend/Grace; requires Python>=3.11 + psutil (77/110 bare-stdlib tests passed in 19ms). |
 | [`saadkamal/opensky`](https://github.com/saadkamal/opensky) | `2026-12-30` | `VERIFIED_WITH_CAVEATS` | 9.7k★ in 16 days (JS/MIT, v0.9.20, 104k LOC JS, 116 test files, zero telemetry): live bare-Node run passed 74/74 stdlib tests in 1.11s (only 4 failed needing npm 'ws'). Caveats: 39.3 MB demo .mp4 videos committed (101.7 MB remote) and early Linux PATH edge bugs. |
