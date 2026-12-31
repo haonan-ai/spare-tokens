@@ -703,9 +703,12 @@ function parseJsonlSession(raw) {
       const info = obj.payload.info;
       if (info.total_token_usage) {
         const t = info.total_token_usage;
-        const sig = `${t.input_tokens||0}|${t.cached_input_tokens||0}|${t.output_tokens||0}|${t.reasoning_output_tokens||0}`;
-        if (sig === lastCodexSig) continue;
-        lastCodexSig = sig;
+        const vals = [t.total_tokens||0, t.input_tokens||0, t.cached_input_tokens||0, t.output_tokens||0, t.reasoning_output_tokens||0];
+        if (vals.some(v => Number(v) > 0)) {
+          const sig = vals.join("|");
+          if (sig === lastCodexSig) continue;
+          lastCodexSig = sig;
+        }
       }
       const lu = info.last_token_usage;
       if (lu && typeof lu === "object") {
