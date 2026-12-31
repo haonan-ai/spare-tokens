@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none';">
+<title>Agent Token 账单经济学 &amp; 本地 JSONL X 光剖析器 — spare-tokens</title>
+<style>
+  :root {
+    --bg: #f8fafc; --fg: #0f172a; --muted: #475569; --card: #ffffff; --border: #e2e8f0;
+    --accent: #2563eb; --accent-soft: rgba(37, 99, 235, 0.10);
+    --good: #16a34a; --good-soft: rgba(22, 163, 74, 0.12);
+    --warn: #d97706; --warn-soft: rgba(217, 119, 6, 0.13);
+    --bad: #dc2626; --bad-soft: rgba(220, 38, 38, 0.12);
+    --purple: #7c3aed; --purple-soft: rgba(124, 58, 237, 0.12);
+    --code-bg: #0f172a; --code-fg: #e2e8f0;
+    --grid: #e2e8f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120; --fg: #e2e8f0; --muted: #94a3b8; --card: #111a2e; --border: #1e293b;
+      --accent: #60a5fa; --accent-soft: rgba(96, 165, 250, 0.14);
+      --good: #4ade80; --good-soft: rgba(74, 222, 128, 0.14);
+      --warn: #fbbf24; --warn-soft: rgba(251, 191, 36, 0.15);
+      --bad: #f87171; --bad-soft: rgba(248, 113, 113, 0.16);
+      --purple: #a78bfa; --purple-soft: rgba(167, 139, 250, 0.16);
+      --code-bg: #020617; --code-fg: #e2e8f0;
+      --grid: #1e293b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Noto Sans CJK SC", "PingFang SC", sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.55;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 18px 60px; }
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 18px; font-size: 0.86rem; color: var(--muted);
+  }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .pill-btn {
+    background: var(--card); color: var(--fg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 600; font-size: 0.82rem;
+  }
+  .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .pill-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .pill-btn.primary:hover { opacity: 0.92; color: #fff; }
+  header { margin-bottom: 18px; }
+  header h1 { margin: 0 0 6px; font-size: 1.7rem; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--muted); font-size: 0.94rem; max-width: 820px; }
+  .privacy-pill {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+    padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    background: var(--good-soft); color: var(--good);
+  }
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
+    border-bottom: 1px solid var(--border); padding-bottom: 10px;
+  }
+  .tab {
+    background: transparent; color: var(--muted); border: 1px solid transparent;
+    border-radius: 8px; padding: 8px 16px; cursor: pointer; font-weight: 700; font-size: 0.92rem;
+  }
+  .tab.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 12px; margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .kpi .lbl { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  .kpi .val {
+    font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .kpi .sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+  .kpi.bad .val { color: var(--bad); }
+  .kpi.good .val { color: var(--good); }
+  .kpi.warn .val { color: var(--warn); }
+  .layout-2 {
+    display: grid; grid-template-columns: minmax(310px, 400px) 1fr; gap: 16px; align-items: start;
+  }
+  @media (max-width: 860px) { .layout-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 13px;
+    padding: 16px 18px; margin-bottom: 16px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .ctrl { margin-bottom: 13px; }
+  .ctrl-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; gap: 8px;
+  }
+  .ctrl-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--accent); font-weight: 700; font-size: 0.86rem;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  select, input[type="number"], textarea {
+    width: 100%; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+    font-size: 0.88rem; font-family: inherit;
+  }
+  .price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .price-grid label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 3px; }
+  .svg-box { width: 100%; overflow-x: auto; }
+  svg { display: block; width: 100%; height: auto; }
+  .bar-stack {
+    display: flex; height: 22px; border-radius: 8px; overflow: hidden;
+    background: var(--border); margin: 10px 0 10px;
+  }
+  .bar-seg { height: 100%; transition: width 0.2s ease; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.8rem; color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .insight-list { margin: 0; padding-left: 18px; font-size: 0.9rem; }
+  .insight-list li { margin-bottom: 8px; }
+  .formula-box {
+    background: var(--accent-soft); border-radius: 9px; padding: 10px 13px;
+    font-size: 0.84rem; margin-top: 10px; color: var(--fg);
+  }
+  .formula-box code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700;
+  }
+  .dropzone {
+    border: 2px dashed var(--border); border-radius: 12px; padding: 18px;
+    text-align: center; background: var(--bg); margin-bottom: 12px; transition: border-color 0.15s;
+  }
+  .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
+  .demo-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+  }
+  .tag.bad { background: var(--bad-soft); color: var(--bad); }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .tag.good { background: var(--good-soft); color: var(--good); }
+  footer {
+    margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border);
+    font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="nav-links">
+      <a href="./index.html" id="nav-hub">&larr; spare-tokens 主页</a>
+      <span>·</span>
+      <a href="./vram-calc.html" id="nav-vram">显存 &amp; API 回本计算器</a>
+      <span>·</span>
+      <a href="https://github.com/haonan-ai/spare-tokens" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="pill-btn" id="btn-curr" type="button">USD ($)</button>
+      <button class="pill-btn" id="btn-lang" type="button">English / 中文</button>
+    </div>
+  </div>
+
+  <header>
+    <h1 id="hdr-title">Coding Agent Token 账单经济学 &amp; 本地 JSONL 会话 X 光剖析器</h1>
+    <p id="hdr-sub">为什么同样写一个功能，有人花 $0.35，有人烧掉 $6.80？用交互曲线一眼看清多轮对话的 O(N²) 上下文二次方膨胀、Prompt Cache 击穿 10× 罚单与 Reasoning 隐性思考放大——并支持直接拖入本地 .jsonl 会话日志做 100% 离线 X 光体检。</p>
+    <div class="privacy-pill" id="privacy-pill">严格离线安全策略 CSP: connect-src 'none' · 0 字节外发 · 可放心拖入真实会话日志</div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="sim" id="tab-sim" type="button">1. 多轮 O(N²) 账单经济学模拟器</button>
+    <button class="tab" data-tab="xray" id="tab-xray" type="button">2. 本地 JSONL 会话 X 光剖析（零上传）</button>
+  </nav>
+
+  <!-- TAB 1: SIMULATOR -->
+  <section id="panel-sim" class="panel active">
+    <div class="kpis">
+      <div class="kpi bad">
+        <div class="lbl" id="k1-lbl">当前单次会话真实账单</div>
+        <div class="val" id="k1-val">$0.00</div>
+        <div class="sub" id="k1-sub">优化后可降至 $0.00</div>
+      </div>
+      <div class="kpi warn">
+        <div class="lbl" id="k2-lbl">上下文 O(N²) 重复计费放大倍数</div>
+        <div class="val" id="k2-val">0.0×</div>
+        <div class="sub" id="k2-sub">总计费输入 ÷ 实际新增 Token</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl" id="k3-lbl">第 3 轮 1 条 8k 原始日志真实代价</div>
+        <div class="val" id="k3-val">$0.00</div>
+        <div class="sub" id="k3-sub">后续会被重复送进上下文 27 次</div>
+      </div>
+      <div class="kpi good">
+        <div class="lbl" id="k4-lbl">按工作日高频使用估算（10 次/天 × 22 天）</div>
+        <div class="val" id="k4-val">$0/月</div>
+        <div class="sub" id="k4-sub">若做好缓存保护+日志截断</div>
+      </div>
+    </div>
+
+    <div class="layout-2">
+      <div class="card">
+        <h2>
+          <span id="sim-ctrl-title">会话与计费参数</span>
+          <button class="pill-btn primary" id="btn-share" type="button">复制分享链接</button>
+        </h2>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span id="lbl-preset">模型定价档位（参考公开价，可手动微调）</span></div>
+          <select id="sel-preset">
+            <option value="mid">主流编码档（如 Sonnet / Pro：$3 / $0.30 / $15）</option>
+            <option value="flagship">旗舰强推理档（如 Opus / 旗舰：$10 / $1.00 / $30）</option>
+            <option value="budget">高性价比档（如 DeepSeek / Flash：$0.30 / $0.03 / $1.20）</option>
+            <option value="custom">自定义单价（$/1M Tokens）</option>
+          </select>
+          <div class="price-grid">
+            <div><label for="in-p-in" id="lbl-pin">Input ($/M)</label><input type="number" id="in-p-in" step="0.01" min="0" value="3.00"></div>
+            <div><label for="in-p-cache" id="lbl-pcache">Cache Hit ($/M)</label><input type="number" id="in-p-cache" step="0.001" min="0" value="0.30"></div>
+            <div><label for="in-p-out" id="lbl-pout">Output ($/M)</label><input type="number" id="in-p-out" step="0.01" min="0" value="15.00"></div>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span id="lbl-turns">会话总轮数 N</span><span class="ctrl-val" id="v-turns">30 轮</span></div>
+          <input type="range" id="r-turns" min="5" max="80" step="1" value="30">
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span id="lbl-sys">初始系统提示 + 工具 Schema (C₀)</span><span class="ctrl-val" id="v-sys">12,000 tok</span></div>
+          <input type="range" id="r-sys" min="2000" max="40000" step="1000" value="12000">
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span id="lbl-delta">每轮新增工具输出/读文件 (Δ)</span><span class="ctrl-val" id="v-delta">3,500 tok</span></div>
+          <input type="range" id="r-delta" min="400" max="12000" step="100" value="3500">
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span id="lbl-hit">常规 Prompt Cache 命中率</span><span class="ctrl-val" id="v-hit">88%</span></div>
+          <input type="range" id="r-hit" min="0" max="98" step="1" value="88">
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span id="lbl-breaks">中途 Cache 击穿次数（超时/动态前缀/改工具）</span><span class="ctrl-val" id="v-breaks">2 次</span></div>
+          <input type="range" id="r-breaks" min="0" max="10" step="1" value="2">
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span id="lbl-vis">每轮可见输出 Token</span><span class="ctrl-val" id="v-vis">650 tok</span></div>
+          <input type="range" id="r-vis" min="150" max="3000" step="50" value="650">
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-head"><span id="lbl-think">Reasoning 隐藏思考倍数（按 Output 单价计费）</span><span class="ctrl-val" id="v-think">2.5×</span></div>
+          <input type="range" id="r-think" min="0" max="6" step="0.5" value="2.5">
+        </div>
+
+        <div class="ctrl" style="margin-bottom:0;">
+          <div class="ctrl-head"><span id="lbl-comp">对比基线：工具输出截断/压缩比例</span><span class="ctrl-val" id="v-comp">70%</span></div>
+          <input type="range" id="r-comp" min="0" max="90" step="5" value="70">
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2 id="chart-sim-title">累积账单曲线：当前失控曲线 vs 缓存稳定+日志截断基线</h2>
+          <div class="svg-box" id="sim-svg"></div>
+          <div class="legend" style="margin-top:8px;">
+            <span class="legend-item"><span class="dot" style="background:var(--bad);"></span><span id="lg-cur">当前配置累积费用</span></span>
+            <span class="legend-item"><span class="dot" style="background:var(--good);"></span><span id="lg-opt">优化后（0 击穿 + 截断工具日志）</span></span>
+            <span class="legend-item"><span class="dot" style="background:var(--warn);"></span><span id="lg-brk">竖线 = Cache 击穿发生轮次</span></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 id="bd-title">账单构成拆解（钱到底烧在哪里？）</h2>
+          <div class="bar-stack" id="sim-stack"></div>
+          <div class="legend" id="sim-stack-legend"></div>
+          <div class="formula-box" id="sim-formula"></div>
+        </div>
+
+        <div class="card">
+          <h2 id="ins-title">反直觉经济学结论（基于当前参数实时推演）</h2>
+          <ul class="insight-list" id="sim-insights"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: JSONL X-RAY -->
+  <section id="panel-xray" class="panel">
+    <div class="card">
+      <h2 id="xr-title">拖入或粘贴本地 Agent 会话日志（.jsonl / .json）</h2>
+      <div class="demo-row">
+        <button class="pill-btn primary" id="btn-demo-bad" type="button">一键载入演示 A：30 轮失控排障（缓存击穿 + 14k 报错日志污染）</button>
+        <button class="pill-btn" id="btn-demo-good" type="button">一键载入演示 B：24 轮健康会话（高缓存命中 + 精简输出）</button>
+        <button class="pill-btn" id="btn-clear-xr" type="button">清空</button>
+      </div>
+      <div class="dropzone" id="dropzone">
+        <div id="drop-hint" style="font-weight:600;margin-bottom:8px;">拖拽 Claude Code / Codex / OpenAI / Anthropic <code>.jsonl</code> 文件到这里，或点击选择文件</div>
+        <input type="file" id="file-in" accept=".jsonl,.json,.txt,.log" style="max-width:320px;">
+      </div>
+      <textarea id="jsonl-in" rows="5" placeholder='支持格式：Claude Code / Anthropic usage JSONL、OpenAI usage JSONL，或普通 {"role":"tool","content":"..."} 逐行 JSON...'></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px;">
+        <span id="xr-status" style="font-size:0.84rem;color:var(--muted);">提示：解析完全在当前浏览器内存完成，CSP 已物理阻断全部外部网络请求。</span>
+        <button class="pill-btn primary" id="btn-parse" type="button">开始 X 光剖析</button>
+      </div>
+    </div>
+
+    <div id="xr-results" style="display:none;">
+      <div class="kpis">
+        <div class="kpi"><div class="lbl" id="xk1-lbl">解析轮数 / 总估算费用</div><div class="val" id="xk1-val">-</div><div class="sub" id="xk1-sub">-</div></div>
+        <div class="kpi good"><div class="lbl" id="xk2-lbl">平均 Prompt Cache 命中率</div><div class="val" id="xk2-val">-</div><div class="sub" id="xk2-sub">-</div></div>
+        <div class="kpi bad"><div class="lbl" id="xk3-lbl">检测到 Cache 击穿轮次</div><div class="val" id="xk3-val">-</div><div class="sub" id="xk3-sub">-</div></div>
+        <div class="kpi warn"><div class="lbl" id="xk4-lbl">最高可省预算潜力</div><div class="val" id="xk4-val">-</div><div class="sub" id="xk4-sub">-</div></div>
+      </div>
+
+      <div class="card">
+        <h2 id="xr-chart-title">逐轮上下文规模与单轮费用（红柱 = 疑似 Cache 击穿或巨型日志注入）</h2>
+        <div class="svg-box" id="xr-svg"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="xr-top-title">Top-5 成本放大元凶轮次（早一轮塞进巨型日志，后面每轮都要买单）</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th id="th-turn">轮次</th>
+                <th id="th-role">标签/事件</th>
+                <th id="th-delta">本轮新增 Token</th>
+                <th id="th-rem">后续重传次数</th>
+                <th id="th-amp">二次方放大总计</th>
+                <th id="th-cost">单轮直接费用</th>
+              </tr>
+            </thead>
+            <tbody id="xr-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="xr-diag-title">可执行省钱诊断清单</h2>
+        <ul class="insight-list" id="xr-diag"></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span><a href="https://github.com/haonan-ai/spare-tokens">haonan-ai/spare-tokens</a> (MIT) · Zero CDN · Strict CSP</span>
+    <span id="ftr-note">价格参数为公开常见档位参考值，支持随时按你当前使用的实际 API 单价手动微调。</span>
+  </footer>
+</div>
+
+<script>
+const PRESETS = {
+  mid:      { inP: 3.00, cacheP: 0.30, outP: 15.00 },
+  flagship: { inP: 10.00, cacheP: 1.00, outP: 30.00 },
+  budget:   { inP: 0.30, cacheP: 0.03, outP: 1.20 },
+};
+
+const FX_CNY = 7.25;
+let currency = "USD";
+let lang = "zh";
+let lastXrayRows = null;
+
+const I18N = {
+  zh: {
+    hub: "← spare-tokens 主页",
+    vram: "显存 & API 回本计算器",
+    title: "Coding Agent Token 账单经济学 & 本地 JSONL 会话 X 光剖析器",
+    sub: "为什么同样写一个功能，有人花 $0.35，有人烧掉 $6.80？用交互曲线一眼看清多轮对话的 O(N²) 上下文二次方膨胀、Prompt Cache 击穿 10× 罚单与 Reasoning 隐性思考放大——并支持直接拖入本地 .jsonl 会话日志做 100% 离线 X 光体检。",
+    priv: "严格离线安全策略 CSP: connect-src 'none' · 0 字节外发 · 可放心拖入真实会话日志",
+    tabSim: "1. 多轮 O(N²) 账单经济学模拟器",
+    tabXray: "2. 本地 JSONL 会话 X 光剖析（零上传）",
+    share: "复制分享链接", copied: "已复制链接",
+    turnsUnit: " 轮", timesUnit: " 次",
+    k1: "当前单次会话真实账单",
+    k2: "上下文 O(N²) 重复计费放大倍数",
+    k3: "第 3 轮 1 条 8k 原始日志真实代价",
+    k4: "按工作日高频使用估算（10 次/天 × 22 天）",
+  },
+  en: {
+    hub: "← spare-tokens Hub",
+    vram: "VRAM & API Break-Even Calc",
+    title: "Coding Agent Token Economics Simulator & Offline JSONL X-Ray",
+    sub: "Why does the same coding task cost $0.35 in one session and $6.80 in another? Visualize quadratic O(N²) context growth, 10× prompt-cache break penalties, and hidden reasoning-token inflation — or drop a local .jsonl session log for 100% offline forensic analysis.",
+    priv: "Strict Offline CSP: connect-src 'none' · 0 bytes sent over network · Safe for private logs",
+    tabSim: "1. O(N²) Agent Bill Simulator",
+    tabXray: "2. Offline JSONL Session X-Ray",
+    share: "Copy Share URL", copied: "Copied!",
+    turnsUnit: " turns", timesUnit: "×",
+    k1: "Estimated Single-Session Cost",
+    k2: "Quadratic O(N²) Input Amplification",
+    k3: "True Cost of One 8k Log Dump at Turn 3",
+    k4: "Monthly Run-Rate (10 sessions/day × 22d)",
+  },
+};
+
+function fmtMoney(usd) {
+  const v = currency === "CNY" ? usd * FX_CNY : usd;
+  const sym = currency === "CNY" ? "¥" : "$";
+  if (v >= 100) return sym + v.toFixed(0);
+  if (v >= 10) return sym + v.toFixed(2);
+  return sym + v.toFixed(3);
+}
+
+function fmtTok(n) {
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + "k";
+  return String(Math.round(n));
+}
+
+function getSimParams() {
+  return {
+    inP: Math.max(0, parseFloat(document.getElementById("in-p-in").value) || 0),
+    cacheP: Math.max(0, parseFloat(document.getElementById("in-p-cache").value) || 0),
+    outP: Math.max(0, parseFloat(document.getElementById("in-p-out").value) || 0),
+    N: parseInt(document.getElementById("r-turns").value, 10),
+    C0: parseInt(document.getElementById("r-sys").value, 10),
+    delta: parseInt(document.getElementById("r-delta").value, 10),
+    hitRate: parseInt(document.getElementById("r-hit").value, 10) / 100,
+    breaks: parseInt(document.getElementById("r-breaks").value, 10),
+    visOut: parseInt(document.getElementById("r-vis").value, 10),
+    thinkMult: parseFloat(document.getElementById("r-think").value),
+    compPct: parseInt(document.getElementById("r-comp").value, 10) / 100,
+  };
+}
+
+function simulate(p, optimized) {
+  const delta = optimized ? p.delta * (1 - p.compPct) : p.delta;
+  const breaks = optimized ? 0 : p.breaks;
+  const hitRate = optimized ? Math.max(p.hitRate, 0.94) : p.hitRate;
+  const breakTurns = new Set();
+  if (breaks > 0 && p.N > 2) {
+    for (let k = 1; k <= breaks; k++) {
+      const t = Math.max(2, Math.min(p.N, Math.round((k * p.N) / (breaks + 1))));
+      breakTurns.add(t);
+    }
+  }
+
+  let ctx = p.C0;
+  let cumCost = 0;
+  let costCacheRead = 0, costUncached = 0, costVisOut = 0, costThink = 0;
+  let totalBilledInput = 0;
+  const series = [];
+
+  for (let t = 1; t <= p.N; t++) {
+    const isBreak = t === 1 || breakTurns.has(t);
+    let cachedIn = 0;
+    let uncachedIn = ctx;
+    if (!isBreak) {
+      // Only historical prefix before the latest turn delta is eligible for cache
+      const prevPrefix = Math.max(0, ctx - (delta + p.visOut));
+      cachedIn = prevPrefix * hitRate;
+      uncachedIn = Math.max(0, ctx - cachedIn);
+    }
+    const thinkTok = p.visOut * p.thinkMult;
+    const cCache = (cachedIn / 1e6) * p.cacheP;
+    const cUncached = (uncachedIn / 1e6) * p.inP;
+    const cVis = (p.visOut / 1e6) * p.outP;
+    const cThink = (thinkTok / 1e6) * p.outP;
+    const turnCost = cCache + cUncached + cVis + cThink;
+
+    cumCost += turnCost;
+    costCacheRead += cCache;
+    costUncached += cUncached;
+    costVisOut += cVis;
+    costThink += cThink;
+    totalBilledInput += ctx;
+    series.push({ t, ctx, turnCost, cumCost, isBreak: breakTurns.has(t) });
+    ctx += delta + p.visOut;
+  }
+
+  const uniqueTokens = p.C0 + (p.N - 1) * (delta + p.visOut);
+  return {
+    cumCost, costCacheRead, costUncached, costVisOut, costThink,
+    totalBilledInput, uniqueTokens, amp: totalBilledInput / Math.max(1, uniqueTokens),
+    series, breakTurns: [...breakTurns].sort((a, b) => a - b),
+  };
+}
+
+function renderDualCurveSvg(cur, opt) {
+  const W = 680, H = 240, padL = 58, padR = 20, padT = 18, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const N = cur.series.length;
+  const maxY = Math.max(0.01, cur.cumCost * 1.12, opt.cumCost * 1.12);
+  const xOf = (t) => padL + ((t - 1) / Math.max(1, N - 1)) * plotW;
+  const yOf = (v) => padT + plotH - (v / maxY) * plotH;
+
+  let grid = "";
+  for (let i = 0; i <= 4; i++) {
+    const val = (maxY * i) / 4;
+    const y = yOf(val).toFixed(1);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--grid)" stroke-width="1"/>`;
+    grid += `<text x="${padL - 8}" y="${(parseFloat(y) + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace,monospace">${fmtMoney(val)}</text>`;
+  }
+
+  let brkLines = "";
+  for (const bt of cur.breakTurns) {
+    const x = xOf(bt).toFixed(1);
+    brkLines += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    brkLines += `<text x="${x}" y="${padT - 4}" text-anchor="middle" fill="var(--warn)" font-size="10" font-weight="700">T${bt}</text>`;
+  }
+
+  const ptsCur = cur.series.map(s => `${xOf(s.t).toFixed(1)},${yOf(s.cumCost).toFixed(1)}`).join(" ");
+  const ptsOpt = opt.series.map(s => `${xOf(s.t).toFixed(1)},${yOf(s.cumCost).toFixed(1)}`).join(" ");
+  const areaCur = `${padL},${padT + plotH} ${ptsCur} ${xOf(N).toFixed(1)},${padT + plotH}`;
+
+  const xTicks = [1, Math.round(N * 0.25), Math.round(N * 0.5), Math.round(N * 0.75), N]
+    .filter((v, i, a) => a.indexOf(v) === i);
+  let xAxis = "";
+  for (const t of xTicks) {
+    xAxis += `<text x="${xOf(t).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="ui-monospace,monospace">T${t}</text>`;
+  }
+
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative Cost Curve">
+    ${grid}
+    ${brkLines}
+    <polygon points="${areaCur}" fill="var(--bad-soft)"/>
+    <polyline points="${ptsOpt}" fill="none" stroke="var(--good)" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <polyline points="${ptsCur}" fill="none" stroke="var(--bad)" stroke-width="3"/>
+    <circle cx="${xOf(N).toFixed(1)}" cy="${yOf(cur.cumCost).toFixed(1)}" r="4.5" fill="var(--bad)"/>
+    <circle cx="${xOf(N).toFixed(1)}" cy="${yOf(opt.cumCost).toFixed(1)}" r="4.5" fill="var(--good)"/>
+    ${xAxis}
+  </svg>`;
+}
+
+function updateSim() {
+  const p = getSimParams();
+  const t = I18N[lang];
+  document.getElementById("v-turns").textContent = p.N + t.turnsUnit;
+  document.getElementById("v-sys").textContent = p.C0.toLocaleString() + " tok";
+  document.getElementById("v-delta").textContent = p.delta.toLocaleString() + " tok";
+  document.getElementById("v-hit").textContent = Math.round(p.hitRate * 100) + "%";
+  document.getElementById("v-breaks").textContent = p.breaks + t.timesUnit;
+  document.getElementById("v-vis").textContent = p.visOut.toLocaleString() + " tok";
+  document.getElementById("v-think").textContent = p.thinkMult.toFixed(1) + "×";
+  document.getElementById("v-comp").textContent = Math.round(p.compPct * 100) + "%";
+
+  const cur = simulate(p, false);
+  const opt = simulate(p, true);
+  const savedPct = cur.cumCost > 0 ? ((1 - opt.cumCost / cur.cumCost) * 100) : 0;
+
+  // True cost of one 8k raw log dumped on Turn 3
+  const remAfter3 = Math.max(1, p.N - 3);
+  const breaksAfter3 = cur.breakTurns.filter(bt => bt > 3).length;
+  const cachedRepeats = Math.max(0, remAfter3 - 1 - breaksAfter3);
+  const log8kCost = ((8000 * (1 + breaksAfter3) / 1e6) * p.inP) + ((8000 * cachedRepeats / 1e6) * (p.hitRate * p.cacheP + (1 - p.hitRate) * p.inP));
+
+  document.getElementById("k1-val").textContent = fmtMoney(cur.cumCost);
+  document.getElementById("k1-sub").textContent = lang === "zh"
+    ? `优化后降至 ${fmtMoney(opt.cumCost)}（立省 ${savedPct.toFixed(0)}%）`
+    : `Optimized: ${fmtMoney(opt.cumCost)} (save ${savedPct.toFixed(0)}%)`;
+
+  document.getElementById("k2-val").textContent = cur.amp.toFixed(1) + "×";
+  document.getElementById("k2-sub").textContent = lang === "zh"
+    ? `计费输入 ${fmtTok(cur.totalBilledInput)} ÷ 实际内容 ${fmtTok(cur.uniqueTokens)}`
+    : `Billed ${fmtTok(cur.totalBilledInput)} ÷ Unique ${fmtTok(cur.uniqueTokens)}`;
+
+  document.getElementById("k3-val").textContent = fmtMoney(log8kCost);
+  document.getElementById("k3-sub").textContent = lang === "zh"
+    ? `8k 日志被后续 ${remAfter3} 轮重复携带（共 ${fmtTok(8000 * remAfter3)}）`
+    : `Re-sent ${remAfter3}× across remaining turns (${fmtTok(8000 * remAfter3)})`;
+
+  const monthlyCur = cur.cumCost * 220;
+  const monthlyOpt = opt.cumCost * 220;
+  document.getElementById("k4-val").textContent = fmtMoney(monthlyCur) + (lang === "zh" ? "/月" : "/mo");
+  document.getElementById("k4-sub").textContent = lang === "zh"
+    ? `优化后 ${fmtMoney(monthlyOpt)}/月 · 省 ${fmtMoney(monthlyCur - monthlyOpt)}/月`
+    : `Optimized ${fmtMoney(monthlyOpt)}/mo · save ${fmtMoney(monthlyCur - monthlyOpt)}/mo`;
+
+  document.getElementById("sim-svg").innerHTML = renderDualCurveSvg(cur, opt);
+
+  const total = Math.max(1e-9, cur.cumCost);
+  const segs = [
+    { key: lang === "zh" ? "Cache 命中读" : "Cache Read", val: cur.costCacheRead, color: "var(--accent)" },
+    { key: lang === "zh" ? "未命中 + 缓存击穿罚单" : "Uncached & Cache-Break Penalty", val: cur.costUncached, color: "var(--bad)" },
+    { key: lang === "zh" ? "可见输出" : "Visible Output", val: cur.costVisOut, color: "var(--good)" },
+    { key: lang === "zh" ? "Reasoning 隐藏思考" : "Hidden Reasoning", val: cur.costThink, color: "var(--purple)" },
+  ];
+  const stackEl = document.getElementById("sim-stack");
+  const legEl = document.getElementById("sim-stack-legend");
+  stackEl.innerHTML = "";
+  legEl.innerHTML = "";
+  for (const s of segs) {
+    const pct = (s.val / total) * 100;
+    const div = document.createElement("div");
+    div.className = "bar-seg";
+    div.style.width = pct.toFixed(2) + "%";
+    div.style.background = s.color;
+    div.title = `${s.key}: ${fmtMoney(s.val)} (${pct.toFixed(1)}%)`;
+    stackEl.appendChild(div);
+
+    const span = document.createElement("span");
+    span.className = "legend-item";
+    span.innerHTML = `<span class="dot" style="background:${s.color};"></span>${s.key}: <b>${fmtMoney(s.val)}</b> (${pct.toFixed(0)}%)`;
+    legEl.appendChild(span);
+  }
+
+  document.getElementById("sim-formula").innerHTML = lang === "zh"
+    ? `核心公式：<code>总输入 ≈ N·C₀ + N(N-1)/2 · Δ</code>。当轮数从 15 翻倍到 30，历史上下文账单不是 ×2，而是逼近 <b>×4</b>；且每次 Cache 击穿都会把当下整段上下文（最高 <b>${fmtTok(cur.series[cur.series.length - 1].ctx)}</b>）按 <b>10× 原价</b> 重算一遍。`
+    : `Core math: <code>Total Input ≈ N·C₀ + N(N-1)/2 · Δ</code>. Doubling turns from 15 → 30 scales history tokens by <b>~4×</b>, and each cache break re-bills the full prefix (up to <b>${fmtTok(cur.series[cur.series.length - 1].ctx)}</b>) at full uncached rates.`;
+
+  // Generate dynamic insights
+  const topDriver = [...segs].sort((a, b) => b.val - a.val)[0];
+  const insights = lang === "zh" ? [
+    `当前最大烧钱项是「<b>${topDriver.key}</b>」，独占总账单的 <b>${((topDriver.val / total) * 100).toFixed(0)}%</b>（${fmtMoney(topDriver.val)}）。`,
+    `在 ${p.N} 轮会话中，相同历史内容平均被重复计费了 <b>${cur.amp.toFixed(1)} 倍</b>；越早贴入冗长报错或整文件，二次方放大代价越惨烈。`,
+    p.breaks > 0
+      ? `你的 ${p.breaks} 次 Cache 击穿（如系统提示混入动态时间戳、增删 MCP 工具或等待超 5 分钟 TTL）显著推高了未命中成本；仅消除缓存击穿并截断 ${Math.round(p.compPct * 100)}% 工具输出，单次即可立省 <b>${savedPct.toFixed(0)}%</b>。`
+      : `当前已设为 0 次缓存击穿，下一步边际收益最高的省钱手段是压缩每轮工具输出 Δ（截断头尾/只贴报错栈）或控制简单任务的 Reasoning 思考倍数。`,
+  ] : [
+    `Biggest cost driver: <b>${topDriver.key}</b> accounts for <b>${((topDriver.val / total) * 100).toFixed(0)}%</b> (${fmtMoney(topDriver.val)}).`,
+    `Across ${p.N} turns, historical tokens are re-billed <b>${cur.amp.toFixed(1)}×</b> on average; dumping noisy logs early hurts quadratically.`,
+    `Stabilizing prompt cache + compressing tool outputs by ${Math.round(p.compPct * 100)}% reduces this session by <b>${savedPct.toFixed(0)}%</b>.`,
+  ];
+  const ul = document.getElementById("sim-insights");
+  ul.innerHTML = insights.map(x => `<li>${x}</li>`).join("");
+}
+
+function estimateTextTokens(str) {
+  if (!str) return 0;
+  let cjk = 0;
+  for (let i = 0; i < str.length; i++) {
+    if (str.charCodeAt(i) > 0x2e80) cjk++;
+  }
+  const latin = str.length - cjk;
+  return Math.max(1, Math.round(cjk / 1.45 + latin / 3.8));
+}
+
+function parseJsonlSession(raw) {
+  const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const rows = [];
+  let runningCtx = 0;
+  let turnIdx = 0;
+
+  for (const line of lines) {
+    let obj;
+    try { obj = JSON.parse(line); } catch (e) { continue; }
+    if (!obj || typeof obj !== "object") continue;
+
+    // Format 1: Usage-bearing API / Claude Code / OpenAI entry
+    const u = obj.usage || (obj.message && obj.message.usage) || null;
+    if (u && typeof u === "object") {
+      turnIdx++;
+      const cacheRead = Number(u.cache_read_input_tokens ?? u.cached_tokens ?? (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) ?? 0);
+      const cacheCreate = Number(u.cache_creation_input_tokens ?? 0);
+      const rawIn = Number(u.input_tokens ?? u.prompt_tokens ?? 0);
+      // Anthropic separates cache_read + cache_creation from input_tokens; OpenAI includes cached_tokens inside prompt_tokens
+      const isOpenAI = ("prompt_tokens" in u) && !("cache_read_input_tokens" in u);
+      const totalIn = isOpenAI ? rawIn : (rawIn + cacheRead + cacheCreate);
+      const uncachedIn = Math.max(0, totalIn - cacheRead);
+      const outTok = Number(u.output_tokens ?? u.completion_tokens ?? 0);
+      const reasonTok = Number(u.reasoning_tokens ?? (u.completion_tokens_details && u.completion_tokens_details.reasoning_tokens) ?? 0);
+      const deltaIn = turnIdx === 1 ? totalIn : Math.max(0, totalIn - runningCtx);
+      runningCtx = totalIn;
+      const label = String(obj.event || obj.tool || obj.note || (obj.message && obj.message.role) || "turn");
+      rows.push({ t: turnIdx, label, totalIn, cachedIn: cacheRead, uncachedIn, outTok, reasonTok, deltaIn });
+      continue;
+    }
+
+    // Format 2: Plain message log {"role": "...", "content": "..."}
+    if ("role" in obj && "content" in obj) {
+      const txt = typeof obj.content === "string" ? obj.content : JSON.stringify(obj.content);
+      const tok = estimateTextTokens(txt);
+      runningCtx += tok;
+      if (obj.role === "assistant") {
+        turnIdx++;
+        const estCached = turnIdx === 1 ? 0 : Math.round(Math.max(0, runningCtx - tok) * 0.85);
+        rows.push({
+          t: turnIdx,
+          label: obj.tool ? `tool:${obj.tool}` : "assistant",
+          totalIn: runningCtx,
+          cachedIn: estCached,
+          uncachedIn: Math.max(0, runningCtx - estCached),
+          outTok: tok,
+          reasonTok: 0,
+          deltaIn: tok,
+        });
+      }
+    }
+  }
+  return rows;
+}
+
+function renderXray(rows) {
+  lastXrayRows = rows;
+  const resEl = document.getElementById("xr-results");
+  if (!rows || !rows.length) {
+    resEl.style.display = "none";
+    document.getElementById("xr-status").textContent = lang === "zh"
+      ? "未识别到有效 JSONL 轮次，请检查格式或点击上方「一键载入演示」。"
+      : "No valid JSONL turns parsed. Try a demo button above.";
+    return;
+  }
+  resEl.style.display = "block";
+  const p = getSimParams();
+  const N = rows.length;
+  let totalCost = 0, totalIn = 0, totalCached = 0, breakCount = 0;
+  let breakExtraCost = 0;
+
+  const enriched = rows.map((r, i) => {
+    const hitRate = r.totalIn > 0 ? r.cachedIn / r.totalIn : 0;
+    const isBreak = i > 0 && r.totalIn > 4000 && hitRate < 0.35;
+    if (isBreak) {
+      breakCount++;
+      breakExtraCost += ((r.totalIn * 0.85) / 1e6) * Math.max(0, p.inP - p.cacheP);
+    }
+    const cost = (r.cachedIn / 1e6) * p.cacheP + (r.uncachedIn / 1e6) * p.inP + ((r.outTok + r.reasonTok) / 1e6) * p.outP;
+    totalCost += cost;
+    totalIn += r.totalIn;
+    totalCached += r.cachedIn;
+    const remTurns = Math.max(0, N - r.t);
+    const ampTokens = r.deltaIn * (remTurns + 1);
+    return { ...r, hitRate, isBreak, cost, remTurns, ampTokens };
+  });
+
+  const avgHit = totalIn > 0 ? (totalCached / totalIn) * 100 : 0;
+  const topBlame = [...enriched].filter(r => r.t > 1).sort((a, b) => b.ampTokens - a.ampTokens).slice(0, 5);
+  const topBlameSave = topBlame.slice(0, 2).reduce((acc, r) => acc + ((r.ampTokens * 0.75) / 1e6) * p.cacheP, 0);
+  const totalPotentialSave = Math.min(totalCost * 0.85, breakExtraCost + topBlameSave);
+
+  document.getElementById("xk1-val").textContent = `${N} 轮 / ${fmtMoney(totalCost)}`;
+  document.getElementById("xk1-sub").textContent = `总输入 ${fmtTok(totalIn)} · 当前按 ${fmtMoney(p.inP)}/M 计价`;
+  document.getElementById("xk2-val").textContent = avgHit.toFixed(1) + "%";
+  document.getElementById("xk2-sub").textContent = avgHit >= 80 ? "缓存健康" : "缓存命中偏低，存在明显浪费";
+  document.getElementById("xk3-val").textContent = breakCount + " 次";
+  document.getElementById("xk3-sub").textContent = breakCount > 0 ? `缓存击穿额外多花约 ${fmtMoney(breakExtraCost)}` : "未见明显前缀击穿";
+  document.getElementById("xk4-val").textContent = fmtMoney(totalPotentialSave);
+  document.getElementById("xk4-sub").textContent = `约占本次账单 ${((totalPotentialSave / Math.max(1e-9, totalCost)) * 100).toFixed(0)}%`;
+
+  // Render SVG per-turn bars
+  const W = 720, H = 220, padL = 54, padR = 16, padT = 18, padB = 30;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxCost = Math.max(0.005, ...enriched.map(r => r.cost)) * 1.15;
+  const bw = Math.max(6, (plotW / N) * 0.72);
+  let bars = "";
+  for (let i = 0; i <= 3; i++) {
+    const v = (maxCost * i) / 3;
+    const y = (padT + plotH - (v / maxCost) * plotH).toFixed(1);
+    bars += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--grid)" stroke-width="1"/>`;
+    bars += `<text x="${padL - 6}" y="${(parseFloat(y) + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10" font-family="ui-monospace,monospace">${fmtMoney(v)}</text>`;
+  }
+  enriched.forEach((r, i) => {
+    const cx = padL + ((i + 0.5) / N) * plotW;
+    const h = (r.cost / maxCost) * plotH;
+    const y = padT + plotH - h;
+    const fill = r.isBreak ? "var(--bad)" : (r.deltaIn > 8000 ? "var(--warn)" : "var(--accent)");
+    bars += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" rx="2" fill="${fill}"><title>T${r.t} (${r.label}): ${fmtMoney(r.cost)} | ctx=${fmtTok(r.totalIn)} | hit=${(r.hitRate*100).toFixed(0)}%</title></rect>`;
+    if (i === 0 || i === N - 1 || (i + 1) % Math.max(1, Math.round(N / 6)) === 0) {
+      bars += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="ui-monospace,monospace">T${r.t}</text>`;
+    }
+  });
+  document.getElementById("xr-svg").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Per-Turn Cost X-Ray">${bars}</svg>`;
+
+  const tbody = document.getElementById("xr-tbody");
+  tbody.innerHTML = "";
+  for (const r of topBlame) {
+    const tr = document.createElement("tr");
+    const cls = r.isBreak ? "bad" : (r.deltaIn > 6000 ? "warn" : "good");
+    const badgeTxt = r.isBreak ? "Cache 击穿" : (r.deltaIn > 6000 ? "大日志注入" : "常规增长");
+    tr.innerHTML = `<td class="num">T${r.t}</td><td>${r.label} <span class="tag ${cls}">${badgeTxt}</span></td><td class="num">+${fmtTok(r.deltaIn)}</td><td class="num">${r.remTurns} 轮</td><td class="num"><b>${fmtTok(r.ampTokens)}</b></td><td class="num">${fmtMoney(r.cost)}</td>`;
+    tbody.appendChild(tr);
+  }
+
+  const diags = [];
+  if (breakCount > 0) {
+    const bTurns = enriched.filter(r => r.isBreak).map(r => "T" + r.t).join(", ");
+    diags.push(`检测到 <b>${breakCount} 次明显 Prompt Cache 击穿</b>（轮次：<code>${bTurns}</code>），仅此一项多花了约 <b>${fmtMoney(breakExtraCost)}</b>。排查是否修改了系统提示、动态增删工具或单次停顿超过 5 分钟 TTL。`);
+  } else {
+    diags.push(`Prompt Cache 前缀整体稳定（平均命中率 <b>${avgHit.toFixed(1)}%</b>），未发现严重缓存击穿。`);
+  }
+  if (topBlame.length && topBlame[0].deltaIn > 6000) {
+    const b = topBlame[0];
+    diags.push(`头号上下文膨胀元凶在 <b>T${b.t}（${b.label}）</b>：单轮塞入 <b>+${fmtTok(b.deltaIn)}</b>，随后被重复携带 <b>${b.remTurns} 轮</b>，累计二次方放大至 <b>${fmtTok(b.ampTokens)}</b>。建议对超 2,000 Token 的报错/读文件输出做 head/tail 摘要或用 <code>/compact</code>。`);
+  }
+  diags.push(`安全确认：所有统计均在本地浏览器内存完成，0 字节上传。切换上方「模型定价档位」可即时按不同厂商单价重算该份日志账单。`);
+  document.getElementById("xr-diag").innerHTML = diags.map(x => `<li>${x}</li>`).join("");
+  document.getElementById("xr-status").textContent = `解析成功：共 ${N} 轮，总输入 ${fmtTok(totalIn)}，预计费用 ${fmtMoney(totalCost)}。`;
+}
+
+function makeDemoJsonl(kind) {
+  const lines = [];
+  let ctx = 11000;
+  const N = kind === "bad" ? 30 : 24;
+  for (let t = 1; t <= N; t++) {
+    let delta = kind === "bad" ? 2400 : 1200;
+    let ev = "tool:read_file";
+    if (kind === "bad" && t === 4) { delta = 14200; ev = "tool:pytest_raw_dump"; }
+    if (kind === "bad" && t === 9) { delta = 9600; ev = "tool:webpack_log"; }
+    if (t > 1) ctx += delta + 550;
+    const isBreak = t === 1 || (kind === "bad" && (t === 12 || t === 21));
+    const cacheRead = isBreak ? 0 : Math.round((ctx - delta) * (kind === "bad" ? 0.90 : 0.95));
+    const inTok = Math.max(0, ctx - cacheRead);
+    const outTok = kind === "bad" ? 650 : 480;
+    const reasonTok = kind === "bad" ? 1600 : 450;
+    lines.push(JSON.stringify({
+      event: isBreak && t > 1 ? "cache_ttl_expired" : ev,
+      usage: {
+        input_tokens: inTok,
+        cache_read_input_tokens: cacheRead,
+        output_tokens: outTok,
+        reasoning_tokens: reasonTok,
+      },
+    }));
+  }
+  return lines.join("\n");
+}
+
+function applyLang() {
+  const t = I18N[lang];
+  document.getElementById("nav-hub").textContent = t.hub;
+  document.getElementById("nav-vram").textContent = t.vram;
+  document.getElementById("hdr-title").textContent = t.title;
+  document.getElementById("hdr-sub").textContent = t.sub;
+  document.getElementById("privacy-pill").textContent = t.priv;
+  document.getElementById("tab-sim").textContent = t.tabSim;
+  document.getElementById("tab-xray").textContent = t.tabXray;
+  document.getElementById("btn-share").textContent = t.share;
+  document.getElementById("k1-lbl").textContent = t.k1;
+  document.getElementById("k2-lbl").textContent = t.k2;
+  document.getElementById("k3-lbl").textContent = t.k3;
+  document.getElementById("k4-lbl").textContent = t.k4;
+  updateSim();
+  if (lastXrayRows) renderXray(lastXrayRows);
+}
+
+function loadFromHash() {
+  if (!location.hash.startsWith("#s=")) return;
+  try {
+    const q = new URLSearchParams(location.hash.slice(3));
+    const map = [
+      ["in", "in-p-in"], ["ca", "in-p-cache"], ["out", "in-p-out"],
+      ["n", "r-turns"], ["c0", "r-sys"], ["d", "r-delta"],
+      ["h", "r-hit"], ["b", "r-breaks"], ["v", "r-vis"], ["th", "r-think"], ["cp", "r-comp"],
+    ];
+    for (const [k, id] of map) {
+      if (q.has(k)) document.getElementById(id).value = q.get(k);
+    }
+    if (q.has("in")) document.getElementById("sel-preset").value = "custom";
+  } catch (e) {}
+}
+
+document.getElementById("sel-preset").addEventListener("change", (e) => {
+  const pr = PRESETS[e.target.value];
+  if (pr) {
+    document.getElementById("in-p-in").value = pr.inP.toFixed(2);
+    document.getElementById("in-p-cache").value = pr.cacheP.toFixed(2);
+    document.getElementById("in-p-out").value = pr.outP.toFixed(2);
+  }
+  updateSim();
+  if (lastXrayRows) renderXray(lastXrayRows);
+});
+
+["in-p-in", "in-p-cache", "in-p-out"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => {
+    document.getElementById("sel-preset").value = "custom";
+    updateSim();
+    if (lastXrayRows) renderXray(lastXrayRows);
+  });
+});
+
+["r-turns", "r-sys", "r-delta", "r-hit", "r-breaks", "r-vis", "r-think", "r-comp"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateSim);
+});
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+document.getElementById("btn-curr").addEventListener("click", () => {
+  currency = currency === "USD" ? "CNY" : "USD";
+  document.getElementById("btn-curr").textContent = currency === "USD" ? "USD ($)" : "CNY (¥)";
+  updateSim();
+  if (lastXrayRows) renderXray(lastXrayRows);
+});
+
+document.getElementById("btn-lang").addEventListener("click", () => {
+  lang = lang === "zh" ? "en" : "zh";
+  applyLang();
+});
+
+document.getElementById("btn-share").addEventListener("click", async () => {
+  const p = getSimParams();
+  const qs = new URLSearchParams({
+    in: p.inP, ca: p.cacheP, out: p.outP, n: p.N, c0: p.C0, d: p.delta,
+    h: Math.round(p.hitRate * 100), b: p.breaks, v: p.visOut, th: p.thinkMult, cp: Math.round(p.compPct * 100),
+  }).toString();
+  history.replaceState(null, "", "#s=" + qs);
+  try { await navigator.clipboard.writeText(location.href); } catch (e) {}
+  const btn = document.getElementById("btn-share");
+  btn.textContent = I18N[lang].copied;
+  setTimeout(() => { btn.textContent = I18N[lang].share; }, 1400);
+});
+
+document.getElementById("btn-demo-bad").addEventListener("click", () => {
+  const txt = makeDemoJsonl("bad");
+  document.getElementById("jsonl-in").value = txt;
+  renderXray(parseJsonlSession(txt));
+});
+document.getElementById("btn-demo-good").addEventListener("click", () => {
+  const txt = makeDemoJsonl("good");
+  document.getElementById("jsonl-in").value = txt;
+  renderXray(parseJsonlSession(txt));
+});
+document.getElementById("btn-clear-xr").addEventListener("click", () => {
+  document.getElementById("jsonl-in").value = "";
+  lastXrayRows = null;
+  document.getElementById("xr-results").style.display = "none";
+});
+document.getElementById("btn-parse").addEventListener("click", () => {
+  renderXray(parseJsonlSession(document.getElementById("jsonl-in").value));
+});
+
+const dz = document.getElementById("dropzone");
+dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("drag"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+dz.addEventListener("drop", (e) => {
+  e.preventDefault(); dz.classList.remove("drag");
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    document.getElementById("jsonl-in").value = String(r.result || "");
+    renderXray(parseJsonlSession(String(r.result || "")));
+  };
+  r.readAsText(f);
+});
+document.getElementById("file-in").addEventListener("change", (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    document.getElementById("jsonl-in").value = String(r.result || "");
+    renderXray(parseJsonlSession(String(r.result || "")));
+  };
+  r.readAsText(f);
+});
+
+loadFromHash();
+applyLang();
+</script>
+</body>
+</html>
