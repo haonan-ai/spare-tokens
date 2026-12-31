@@ -3,15 +3,16 @@
 > Auto-generated on `2026-12-31` from real local Ubuntu 24.04 x86_64 hands-on runs, binary teardowns, red-team tests, and source/license audits. Prefer interactive filtering? Open the [**Interactive Hub & Radar**](https://haonan-ai.github.io/spare-tokens/).
 
 - **Total Verified**: `190`
-- **Recommended (`VERIFIED_HIGH_VALUE`)**: `72`
+- **Recommended (`VERIFIED_HIGH_VALUE`)**: `76`
 - **Verified With Caveats (`VERIFIED_WITH_CAVEATS`)**: `110`
-- **Broken Claims / Archived**: `3`
+- **Broken Claims / Archived**: `4`
 
-## Broken Claims & Archived (3)
+## Broken Claims & Archived (4)
 
 | Repository | Tested | Status | Key Empirical Finding |
 | :--- | :---: | :---: | :--- |
 | [`baidu/Unlimited-SVG`](https://github.com/baidu/Unlimited-SVG) | `2026-12-31` | `VERIFIED_BROKEN_CLAIMS` | 6.3k★ MIT (10.2 MB worktree, 11 files total, ONLY 122 LOC Python, 0 tests): paper-only shell repo — 97% (5.3 MB GIF + 4.6 MB PDF) is marketing/paper files with no training or inference implementation. |
+| [`QwenLM/Qwen-SVG`](https://github.com/QwenLM/Qwen-SVG) | `2026-12-31` | `VERIFIED_BROKEN_CLAIMS` | 4.0k★ no-license paper placeholder: HEAD has only 3 blobs (35.72 MB PDF + 2 READMEs, 0.0 KB code), yet remote git history is 484.5 MB (13.5x bloat, ~448 MB dead history) — NEVER full-clone. |
 | [`ruvnet/ruview`](https://github.com/ruvnet/RuView) | `2026-12-28` | `VERIFIED_BROKEN_CLAIMS` | MIT, 110.6k stars; claims real-time WiFi CSI spatial intelligence & vital signs. Direct source audit of 17,276-LOC main.rs (v2/crates/wifi-densepose-sensing-server/src/main.rs:14402-14470) confirmed Issue #2591: --embed binds --dataset to unused `let _ds_path` and feeds hard-coded `.sin()` waves, and --build-index indexes 20 hard-coded `.sin()` waves. Open hardware issues include #2522 (99.6% false-positive presence in empty room) and #2747 (plaintext WiFi password in CLI args). |
 | [`p-e-w/heretic`](https://github.com/p-e-w/heretic) | `2026-12-28` | `ARCHIVED_HIGH_QUALITY` | AGPL-3.0-or-later, 50.1k stars, v2.1.0; genuine 8,276-LOC Python LLM abliteration/ARA + Optuna + KL/BERT scorer toolkit with 6 unit test files and 10 model configs. CRITICAL CAVEAT: archived on 2026-11-28 after maintainer farewell (#601) and requires AGPL compliance + heavy transformers/bitsandbytes GPU stack. |
 
@@ -130,10 +131,11 @@
 | [`firecrawl/anydoc`](https://github.com/firecrawl/anydoc) | `2026-12-27` | `VERIFIED_WITH_CAVEATS` | MIT, 24.1k stars, v0.2.5; Rust PyO3 3.37MB manylinux wheel (8.26MB .so). Blazing fast read-only Markdown extraction (DOCX 0.15ms, XLSX 0.13ms, PPTX 0.18ms, 145KB CJK PDF 3.26ms, 36.8MB MaxRSS). Caveats verified live: silently drops DOCX w:ruby base text (#235), flattens 10^8->108 (#241), outputs raw Excel serial 46018 on [$-411]ge.m.d dates (#257), no local OCR (reject\|hosted), and PDF header/footer text bypasses NeedsOcrError. |
 | [`anefzaoui/misterdownloadmanager`](https://github.com/anefzaoui/misterdownloadmanager) | `2026-12-27` | `VERIFIED_WITH_CAVEATS` | GPL-3.0, 27.5k stars in 59 days, v0.6.1; unpacked 26.3MB amd64 .deb without sudo: real Rust ELF binaries (60MB GUI, 311KB CLI, 2.2MB MCP server, 1MB browser native-messaging host, Firefox .xpi). Caveats: 2.32GB git repo, HiDPI scaling issue on 1440p (#3959), Fedora RAR 7-Zip issue (#3951). |
 
-## Verified High Value (72)
+## Verified High Value (76)
 
 | Repository | Tested | Status | Key Empirical Finding |
 | :--- | :---: | :---: | :--- |
+| [`xikhar/pixelcore`](https://github.com/xikhar/pixelcore) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 4.0k★ MIT 19.1 MB pixel art game/animation Agent Skill backed by 9.34 MB real JS + 9.42 MB gallery assets (429 blobs, clean git history). |
 | [`vercel-labs/ui`](https://github.com/vercel-labs/ui) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 9.4k★ Apache-2.0 (27.6 MB remote, 35.5 MB worktree, zero >1MB files, zero telemetry, 527.3k TS + 250.1k TSX, 9,502 tests): exceptionally clean agent UI behavior library. |
 | [`sherlock-project/sherlock`](https://github.com/sherlock-project/sherlock) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 124.8k★ MIT (1.5 MB worktree, 5.5k Python, 191 tests, zero bloat/telemetry): compact username OSINT CLI. |
 | [`sai2fast/zword`](https://github.com/sai2fast/zword) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 7.4k★ Apache-2.0 (v0.2.7, 1.236M LOC Rust, 8,540 #[test], zero telemetry): live 39.98 MB Linux x86_64 binary ran inspect /usr/bin/wc in 0.7ms and cold decompile --entry --text in 51.2ms with clean C pseudocode & explicit inferred annotations (zero JVM/Ghidra); defaults to creating ./.zword cache in cwd. |
@@ -142,6 +144,7 @@
 | [`headroomlabs-ai/headroom`](https://github.com/headroomlabs-ai/headroom) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | Apache-2.0, ★82.8k/6.6k forks, v0.46.0; Tier-1 local shallow clone 127M (4.13s), 2,053 .py / 1,312 test files + Rust PyO3 compressors; note opentelemetry-api in base deps and intrusive proxy deployment. |
 | [`gary23w/f-ck_data_brokers`](https://github.com/gary23w/f-ck_data_brokers) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 14.6k★ MIT (3.3 MB remote, 3.5 MB worktree, zero bloat/telemetry, 23.0k LOC Python): live uv pytest verified 637 passed, 2 skipped, 456 subtests passed in 31.1s. |
 | [`garrytan/gstack`](https://github.com/garrytan/gstack) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | MIT, ★146.6k/21.6k forks (14.7%), 54.2 MB real TypeScript/Shell agent QA, destructive-command guard, and evidence-backed PR harness (5,300+ issues/PRs). |
+| [`erkamyaman/sleepytoken`](https://github.com/erkamyaman/sleepytoken) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 3.0k★ MIT 11.3 MB Rust CLI/TUI that spends leftover AI subscription tokens overnight (1.38 MB Rust, 620 test occurrences verified via shallow clone; 2.54 MB night.gif). |
 | [`colbymchenry/codegraph`](https://github.com/colbymchenry/codegraph) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | MIT, ★81.5k/5.5k forks; Tier-1 local shallow clone 405M (20.43s — heavy repo size), 1,881 code / 1,123 test files, 0 commercial telemetry SDKs; 100% local code knowledge graph cutting agent file reads. |
 | [`cli/cli`](https://github.com/cli/cli) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 47.9k★ MIT (25.8 MB worktree, 353.4k Go, 2,146 tests): official GitHub CLI benchmark (one 11.5 MB attestation test fixture zip). |
 | [`charmbracelet/bubbletea`](https://github.com/charmbracelet/bubbletea) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 46.4k★ MIT (3.1 MB worktree, 24.3k Go, 165 tests, zero bloat/telemetry): gold-standard Go TUI framework. |
@@ -151,8 +154,10 @@
 | [`Raphire/Win11Debloat`](https://github.com/Raphire/Win11Debloat) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 67.7k★ MIT (4.1 MB worktree, 36.3k PowerShell + Pester tests, zero bloat): clean Windows 11 debloat/telemetry-removal script suite. |
 | [`QingYunA/answer-me-with-html`](https://github.com/QingYunA/answer-me-with-html) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 7.2k★ MIT (7.8 MB worktree, 50.7k JS, 2,250 tests, zero analytics telemetry): clean agent skill turning hard questions into standalone single-page HTML explainers. |
 | [`NarYuki/Droidmony`](https://github.com/NarYuki/Droidmony) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 2.8k★ AGPL-3.0 (clean 2.54 MB git / 4.67 MB worktree, 88 .kt 7.7k LOC + 45 .cc + 38 .h + 13 .c, zero telemetry): genuine userspace runtime running HarmonyOS 7 as an unprivileged Android app on arm64 (no VM, no root); caveat: strong AGPL-3.0 copyleft & arm64 hardware constraints. |
+| [`MiniMax-AI/MFlashKV`](https://github.com/MiniMax-AI/MFlashKV) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 3.6k★ MIT 2.2 MB lean systems repo: real C++17/C/CUDA/Linux kernel module (target/mflashkv_target.c, lru/cuda/lru.cu) for 4 KiB GPU-initiated NVMe I/O across CUDA/HIP/MUSA/Ascend. |
 | [`HuhDept/WinRust`](https://github.com/HuhDept/WinRust) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 21.1k★ Apache-2.0 (34.0 MB remote, 28.0 MB worktree, 377.5k LOC Rust, 4,935 #[test]): remarkably clean zero-bloat Windows shell replacement in Rust with zero files >1 MB and zero telemetry; Windows-only, 454 open issues during rapid iteration. |
 | [`DeadInternetStudios/wet-pixels`](https://github.com/DeadInternetStudios/wet-pixels) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 3.2k★ MIT pixel-art & dynamic lighting Python/Godot toolkit: despite 29.54 MB (92.7%) launch .webp/.mp4 media, local python3 -m unittest passed 689/689 tests in 34.3s out of the box. |
+| [`51bodila/quant-trading-math`](https://github.com/51bodila/quant-trading-math) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 4.2k★ MIT 1.2 MB clean Python quant math library (10 levels, 50 formulas): isolated uv run pytest passes 226/226 tests in 5.51s. |
 | [`xevrion/hatchzip`](https://github.com/xevrion/hatchzip) | `2026-12-28` | `VERIFIED_HIGH_VALUE` | Apache-2.0/MIT, 4.1k stars, v0.2.0; 8.8MiB statically linked Rust binary (16 fuzz targets). Live ext4 NVMe tests: 1.92x faster than GNU unzip (0.277s vs 0.533s, 18.5MiB MaxRSS), real mid-run truncation on 900-file ZIP (226.7MiB->97.7MiB->deleted), survived hard SIGKILL for both resume (900/900 SHA256 ok) and restore back to standard unzip-valid ZIP (388+512=900), auto-detected legacy Windows GBK Chinese filenames without flags, blocked Zip Slip & symlink escape. Caveats: 512-unit/2GiB batch threshold on spacious disks, host/path-pinned anti-spoof journal blocks cross-machine recovery. |
 | [`vercel-labs/zerolang`](https://github.com/vercel-labs/zerolang) | `2026-12-28` | `VERIFIED_HIGH_VALUE` | v0.19.0 (6.1k★, Apache-2.0, 111 MiB clone, 0 bloat files, 590k TS + 16.8k C): authentic Vercel Labs toolchain for agent-written x86-64/ARM64/WASM bytes; native/guest-exec.c implements real Linux Landlock + 64-bit two-half seccomp-BPF guards + 128 catalog modules. |
 | [`thesysdev/openui`](https://github.com/thesysdev/openui) | `2026-12-28` | `VERIFIED_HIGH_VALUE` | MIT, 27.4k stars; genuine cross-platform Generative UI framework (339k TS/TSX + 45k Swift + 43.6k Kotlin, pure MIT). Caveat: heavy 464MiB monorepo shallow clone. |
