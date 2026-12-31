@@ -89,7 +89,7 @@
 
   <section class="kpis">
     <div class="kpi"><div class="val">9</div><div class="lbl" id="kpi-tools">零依赖 MIT 开源工具（8 款已上 PyPI + tokxray v0.1.0）</div></div>
-    <div class="kpi"><div class="val">2</div><div class="lbl" id="kpi-web">零安装离线交互网页工具（显存回本 + Agent 账单 X 光）</div></div>
+    <div class="kpi"><div class="val">3</div><div class="lbl" id="kpi-web">零安装离线交互网页工具（Agent 账单 X 光 / 显存回本 / 日志脱敏）</div></div>
     <div class="kpi"><div class="val">167</div><div class="lbl" id="kpi-radar">Tier-1 真机实测高星项目（69 推荐 / 95 有坑 / 3 警示）</div></div>
     <div class="kpi"><div class="val">0</div><div class="lbl" id="kpi-deps">外部 Python 依赖 · 零网络遥测</div></div>
   </section>
@@ -104,6 +104,11 @@
       <h3><a href="./vram-calc.html">大模型显存占用、带宽与 2 年 API 回本计算器</a><span class="ver">Web App</span></h3>
       <p>输入模型参数量、量化精度（FP16/Q8/Q4）、上下文长度与显卡预算，一键对比 KV Cache 真实显存、理论 token/s 速度，以及买 32GB/16GB 显卡对比直接调 API 每天要烧多少 Token 才回本。</p>
       <div><a href="./vram-calc.html"><strong>立即打开体验 &rarr;</strong></a></div>
+    </article>
+    <article class="card" style="border-color:var(--accent);">
+      <h3><a href="./redact-local.html">redact-local · 贴给 AI 前的隐私脱敏与本地还原器</a><span class="ver">Web App</span></h3>
+      <p>严格离线（<code>CSP: connect-src 'none'</code>）：毫秒级将 API Key、JWT、数据库密码、内网 IP、邮箱与本机路径替换为可逆占位符，把 AI 回复贴回来即可本地一键还原真实变量。</p>
+      <div><a href="./redact-local.html"><strong>立即打开体验 &rarr;</strong></a></div>
     </article>
   </section>
 
