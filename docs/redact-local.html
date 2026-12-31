@@ -139,7 +139,7 @@ const DETECTORS = [
   { id: "jwt", label: "JWT / Bearer Token", tag: "TOKEN", on: true,
     re: /\b(?:eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|Bearer\s+[A-Za-z0-9._-]{20,})\b/g },
   { id: "dsn", label: "DB/Proxy DSN Password", tag: "DSN_SECRET", on: true,
-    re: /((?:postgres(?:ql)?|mysql|redis|mongodb(?:\+srv)?|https?|socks5h?):\/\/[^:\s/@]+:)([^@\s/]+)(@)/gi, group: 2 },
+    re: /((?:postgres(?:ql)?|mysql|redis|mongodb(?:\+srv)?|https?|socks5h?):\/\/[^:\s/@]+:)([^\s/]+)(@[A-Za-z0-9._-]+)/gi, group: 2 },
   { id: "ip", label: "IPv4 Addresses", tag: "IP", on: true,
     re: /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g },
   { id: "email", label: "Email Addresses", tag: "EMAIL", on: true,
