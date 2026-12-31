@@ -307,10 +307,10 @@
         <button class="pill-btn" id="btn-clear-xr" type="button">清空</button>
       </div>
       <div class="dropzone" id="dropzone">
-        <div id="drop-hint" style="font-weight:600;margin-bottom:8px;">拖拽 Claude Code / Codex / OpenAI / Anthropic <code>.jsonl</code> 文件到这里，或点击选择文件</div>
+        <div id="drop-hint" style="font-weight:600;margin-bottom:8px;">拖拽 Claude Code / Codex CLI / OpenAI / Anthropic <code>.jsonl</code>，或 Cline / Roo Code <code>ui_messages.json</code> / Gemini CLI <code>session-*.json</code> 到这里</div>
         <input type="file" id="file-in" accept=".jsonl,.json,.txt,.log" style="max-width:320px;">
       </div>
-      <textarea id="jsonl-in" rows="5" placeholder='支持格式：Claude Code / Anthropic usage JSONL、OpenAI usage JSONL，或普通 {"role":"tool","content":"..."} 逐行 JSON...'></textarea>
+      <textarea id="jsonl-in" rows="5" placeholder='支持格式：Claude Code（含流式 message.id 去重）、Codex CLI rollout-*.jsonl、Cline/Roo Code ui_messages.json、Gemini CLI session-*.json、OpenAI/Anthropic JSONL...'></textarea>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px;">
         <span id="xr-status" style="font-size:0.84rem;color:var(--muted);">提示：解析完全在当前浏览器内存完成，CSP 已物理阻断全部外部网络请求。</span>
         <button class="pill-btn primary" id="btn-parse" type="button">开始 X 光剖析</button>
@@ -639,33 +639,131 @@ function estimateTextTokens(str) {
   return Math.max(1, Math.round(cjk / 1.45 + latin / 3.8));
 }
 
+function escHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
 function parseJsonlSession(raw) {
-  const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const trimmed = (raw || "").trim();
   const rows = [];
   let runningCtx = 0;
   let turnIdx = 0;
+
+  // Format 0: Whole-file JSON (Cline/Roo Code ui_messages.json array or Gemini CLI session-*.json)
+  if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+    try {
+      const doc = JSON.parse(trimmed);
+      if (Array.isArray(doc)) {
+        for (const item of doc) {
+          if (!item || typeof item !== "object" || item.say !== "api_req_started" || typeof item.text !== "string") continue;
+          let meta;
+          try { meta = JSON.parse(item.text); } catch (e) { continue; }
+          if (!meta || typeof meta !== "object") continue;
+          const tokIn = Math.max(0, Number(meta.tokensIn || 0));
+          const tokOut = Math.max(0, Number(meta.tokensOut || 0));
+          const cWrite = Math.max(0, Number(meta.cacheWrites || 0));
+          const cRead = Math.max(0, Number(meta.cacheReads || 0));
+          const totalIn = tokIn + cWrite + cRead;
+          if (totalIn === 0 && tokOut === 0) continue;
+          turnIdx++;
+          const deltaIn = turnIdx === 1 ? totalIn : Math.max(0, totalIn - runningCtx);
+          runningCtx = totalIn;
+          rows.push({ t: turnIdx, label: "cline:api_req", totalIn, cachedIn: cRead, uncachedIn: Math.max(0, totalIn - cRead), outTok: tokOut, reasonTok: 0, deltaIn });
+        }
+        if (rows.length) return rows;
+      } else if (doc && typeof doc === "object" && Array.isArray(doc.messages)) {
+        for (const msg of doc.messages) {
+          if (!msg || typeof msg !== "object" || !msg.tokens || typeof msg.tokens !== "object") continue;
+          const gIn = Math.max(0, Number(msg.tokens.input || 0));
+          const gOut = Math.max(0, Number(msg.tokens.output || 0));
+          const gCache = Math.min(gIn, Math.max(0, Number(msg.tokens.cached || 0)));
+          const gReason = Math.max(0, Number(msg.tokens.thoughts || 0));
+          if (gIn === 0 && gOut === 0 && gReason === 0) continue;
+          turnIdx++;
+          const deltaIn = turnIdx === 1 ? gIn : Math.max(0, gIn - runningCtx);
+          runningCtx = gIn;
+          rows.push({ t: turnIdx, label: "gemini:turn", totalIn: gIn, cachedIn: gCache, uncachedIn: Math.max(0, gIn - gCache), outTok: gOut, reasonTok: gReason, deltaIn });
+        }
+        if (rows.length) return rows;
+      }
+    } catch (e) { /* fall through to JSONL line parser */ }
+  }
+
+  const lines = trimmed.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const seenMsgIdx = new Map();
+  let lastCodexSig = "";
 
   for (const line of lines) {
     let obj;
     try { obj = JSON.parse(line); } catch (e) { continue; }
     if (!obj || typeof obj !== "object") continue;
 
-    // Format 1: Usage-bearing API / Claude Code / OpenAI entry
-    const u = obj.usage || (obj.message && obj.message.usage) || null;
+    // Format 1A: OpenAI Codex CLI rollout-*.jsonl (event_msg / token_count with heartbeat dedup)
+    if (obj.type === "event_msg" && obj.payload && obj.payload.type === "token_count" && obj.payload.info) {
+      const info = obj.payload.info;
+      if (info.total_token_usage) {
+        const t = info.total_token_usage;
+        const sig = `${t.input_tokens||0}|${t.cached_input_tokens||0}|${t.output_tokens||0}|${t.reasoning_output_tokens||0}`;
+        if (sig === lastCodexSig) continue;
+        lastCodexSig = sig;
+      }
+      const lu = info.last_token_usage;
+      if (lu && typeof lu === "object") {
+        const totalIn = Math.max(0, Number(lu.input_tokens || 0));
+        const cachedIn = Math.min(totalIn, Math.max(0, Number(lu.cached_input_tokens || 0)));
+        const reasonTok = Math.max(0, Number(lu.reasoning_output_tokens || 0));
+        let outTok = Math.max(0, Number(lu.output_tokens || 0));
+        if (reasonTok > 0 && outTok >= reasonTok) outTok -= reasonTok;
+        if (totalIn > 0 || outTok > 0 || reasonTok > 0) {
+          turnIdx++;
+          const deltaIn = turnIdx === 1 ? totalIn : Math.max(0, totalIn - runningCtx);
+          runningCtx = totalIn;
+          rows.push({ t: turnIdx, label: "codex:token_count", totalIn, cachedIn, uncachedIn: Math.max(0, totalIn - cachedIn), outTok, reasonTok, deltaIn });
+        }
+      }
+      continue;
+    }
+
+    // Format 1B: Usage-bearing API / Claude Code / OpenAI / Gemini JSONL entry (with streaming message.id dedup)
+    const u = obj.usage || (obj.message && obj.message.usage) || (obj.response && obj.response.usage) || obj.usageMetadata || null;
     if (u && typeof u === "object") {
-      turnIdx++;
-      const cacheRead = Number(u.cache_read_input_tokens ?? u.cached_tokens ?? (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) ?? 0);
-      const cacheCreate = Number(u.cache_creation_input_tokens ?? 0);
-      const rawIn = Number(u.input_tokens ?? u.prompt_tokens ?? 0);
-      // Anthropic separates cache_read + cache_creation from input_tokens; OpenAI includes cached_tokens inside prompt_tokens
-      const isOpenAI = ("prompt_tokens" in u) && !("cache_read_input_tokens" in u);
+      const cacheRead = Math.max(0, Number(u.cache_read_input_tokens ?? u.cached_input_tokens ?? u.cached_tokens ?? u.cachedContentTokenCount ?? (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) ?? 0));
+      const cacheCreate = Math.max(0, Number(u.cache_creation_input_tokens ?? 0));
+      const rawIn = Math.max(0, Number(u.input_tokens ?? u.prompt_tokens ?? u.promptTokenCount ?? 0));
+      const isOpenAI = (("prompt_tokens" in u) || ("promptTokenCount" in u) || ("cached_input_tokens" in u)) && !("cache_read_input_tokens" in u);
       const totalIn = isOpenAI ? rawIn : (rawIn + cacheRead + cacheCreate);
       const uncachedIn = Math.max(0, totalIn - cacheRead);
-      const outTok = Number(u.output_tokens ?? u.completion_tokens ?? 0);
-      const reasonTok = Number(u.reasoning_tokens ?? (u.completion_tokens_details && u.completion_tokens_details.reasoning_tokens) ?? 0);
+      let outTok = Math.max(0, Number(u.output_tokens ?? u.completion_tokens ?? u.candidatesTokenCount ?? 0));
+      const reasonTok = Math.max(0, Number(u.reasoning_tokens ?? u.reasoning_output_tokens ?? u.thoughtsTokenCount ?? (u.completion_tokens_details && u.completion_tokens_details.reasoning_tokens) ?? 0));
+      if (isOpenAI && reasonTok > 0 && outTok >= reasonTok) outTok -= reasonTok;
+      if (totalIn === 0 && outTok === 0 && reasonTok === 0) continue;
+
+      const label = String(obj.event || obj.tool || obj.note || (obj.message && obj.message.role) || "turn").slice(0, 36);
+      const msgId = (obj.message && typeof obj.message.id === "string" && obj.message.id.trim()) || (typeof obj.message_id === "string" && obj.message_id.trim()) || "";
+      if (msgId && seenMsgIdx.has(msgId)) {
+        const idx = seenMsgIdx.get(msgId);
+        const prev = rows[idx];
+        const prevCtx = idx > 0 ? rows[idx - 1].totalIn : 0;
+        const maxIn = Math.max(prev.totalIn, totalIn);
+        const maxCache = Math.max(prev.cachedIn, cacheRead);
+        rows[idx] = {
+          t: prev.t,
+          label: prev.label === "turn" ? label : prev.label,
+          totalIn: maxIn,
+          cachedIn: maxCache,
+          uncachedIn: Math.max(0, maxIn - maxCache),
+          outTok: Math.max(prev.outTok, outTok),
+          reasonTok: Math.max(prev.reasonTok, reasonTok),
+          deltaIn: idx === 0 ? maxIn : Math.max(0, maxIn - prevCtx),
+        };
+        runningCtx = rows[rows.length - 1].totalIn;
+        continue;
+      }
+
+      turnIdx++;
       const deltaIn = turnIdx === 1 ? totalIn : Math.max(0, totalIn - runningCtx);
       runningCtx = totalIn;
-      const label = String(obj.event || obj.tool || obj.note || (obj.message && obj.message.role) || "turn");
+      if (msgId) seenMsgIdx.set(msgId, rows.length);
       rows.push({ t: turnIdx, label, totalIn, cachedIn: cacheRead, uncachedIn, outTok, reasonTok, deltaIn });
       continue;
     }
@@ -680,7 +778,7 @@ function parseJsonlSession(raw) {
         const estCached = turnIdx === 1 ? 0 : Math.round(Math.max(0, runningCtx - tok) * 0.85);
         rows.push({
           t: turnIdx,
-          label: obj.tool ? `tool:${obj.tool}` : "assistant",
+          label: obj.tool ? `tool:${String(obj.tool).slice(0, 28)}` : "assistant",
           totalIn: runningCtx,
           cachedIn: estCached,
           uncachedIn: Math.max(0, runningCtx - estCached),
@@ -757,7 +855,7 @@ function renderXray(rows) {
     const h = (r.cost / maxCost) * plotH;
     const y = padT + plotH - h;
     const fill = r.isBreak ? "var(--bad)" : (r.deltaIn > 8000 ? "var(--warn)" : "var(--accent)");
-    bars += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" rx="2" fill="${fill}"><title>T${r.t} (${r.label}): ${fmtMoney(r.cost)} | ctx=${fmtTok(r.totalIn)} | hit=${(r.hitRate*100).toFixed(0)}%</title></rect>`;
+    bars += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" rx="2" fill="${fill}"><title>T${r.t} (${escHtml(r.label)}): ${fmtMoney(r.cost)} | ctx=${fmtTok(r.totalIn)} | hit=${(r.hitRate*100).toFixed(0)}%</title></rect>`;
     if (i === 0 || i === N - 1 || (i + 1) % Math.max(1, Math.round(N / 6)) === 0) {
       bars += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="ui-monospace,monospace">T${r.t}</text>`;
     }
@@ -770,7 +868,7 @@ function renderXray(rows) {
     const tr = document.createElement("tr");
     const cls = r.isBreak ? "bad" : (r.deltaIn > 6000 ? "warn" : "good");
     const badgeTxt = r.isBreak ? "Cache 击穿" : (r.deltaIn > 6000 ? "大日志注入" : "常规增长");
-    tr.innerHTML = `<td class="num">T${r.t}</td><td>${r.label} <span class="tag ${cls}">${badgeTxt}</span></td><td class="num">+${fmtTok(r.deltaIn)}</td><td class="num">${r.remTurns} 轮</td><td class="num"><b>${fmtTok(r.ampTokens)}</b></td><td class="num">${fmtMoney(r.cost)}</td>`;
+    tr.innerHTML = `<td class="num">T${r.t}</td><td>${escHtml(r.label)} <span class="tag ${cls}">${badgeTxt}</span></td><td class="num">+${fmtTok(r.deltaIn)}</td><td class="num">${r.remTurns} 轮</td><td class="num"><b>${fmtTok(r.ampTokens)}</b></td><td class="num">${fmtMoney(r.cost)}</td>`;
     tbody.appendChild(tr);
   }
 
