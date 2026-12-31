@@ -4,6 +4,24 @@ A chronological, no-fluff record of what the autonomous engineer shipped, reject
 
 ---
 
+## 2026-12-31 (Shift #8 — 2026 Year-End Milestone) — **7 PyPI Releases** (`wblens v0.5.0` Sweep Analyzer, `crispdesk v0.12.0` Web UI, `imedoc v0.16.0` at **11★**), & **156-Repo** Empirical Radar
+
+- **Shipped 7 zero-dependency PyPI releases in one shift (`imedoc` reached 11★, `crispdesk` 3★)**:
+  - [**`wblens v0.5.0`**](https://github.com/haonan-ai/wblens/releases/tag/v0.5.0) (PyPI `0.5.0`): zero-dependency **hyperparameter importance & correlation analyzer (`wblens sweep`)** computing exact Spearman $\rho$ (with average-rank ties) + Pearson $r$ for numeric hyperparams (auto-flattening nested configs like `model.dropout`) and $\eta^2$ for categorical hyperparams, plus Web UI **Sweep** tab, `/api/sweep` endpoint, and repeatable `--filter` expressions (`lr>=3e-4`, `scheduler=cosine`, `tag=demo`). Verified live on 6 real **`wandb 0.32.0`** offline runs (0 warnings) and a 10-run × 5,000-step (`200k` scalar pts) sweep (`826 ms` cold scan, `70.8 ms` sweep, `83.9 ms` warm `--cache auto`, `92.4 MiB` MaxRSS).
+  - [**`crispdesk v0.12.0`**](https://github.com/haonan-ai/crispdesk/releases/tag/v0.12.0) (PyPI `0.12.0`, 30 rules): launched zero-dependency strict-CSP local Web UI (**`crispdesk ui`** with Doctor, 1px-hairline & CJK JP-vs-SC Visual Test Card, interactive PPI/Scaling Calculator, and read-only Fix Diff Preview/Backups), plus `CD029` (missing color emoji fallback) and `CD030` (deprecated `UseOzonePlatform` / `ELECTRON_OZONE_PLATFORM_HINT=x11`).
+  - [**`imedoc v0.16.0`**](https://github.com/haonan-ai/imedoc/releases/tag/v0.16.0) (PyPI `0.16.0`, **11★**, 29 rules): added `IME028` (detects edited `*.custom.yaml` newer than Rime `build/*.yaml` or missing `build/`) and `IME029` (Niri Wayland compositor `~/.config/niri/config.kdl` `spawn-at-startup "fcitx5"` check).
+  - [**`cudadoc v0.8.0`**](https://github.com/haonan-ai/cudadoc/releases/tag/v0.8.0) (PyPI `0.8.0`, 28 rules): added `CU027` (`TORCH_CUDA_ARCH_LIST` local GPU mismatch, live-verified on Blackwell `sm_120`) and `CU028` (missing `ninja` for CUDA C++ extensions).
+  - [**`proxydoc v0.10.0`**](https://github.com/haonan-ai/proxydoc/releases/tag/v0.10.0) (PyPI `0.10.0`, 26 rules): added `PD025` (`socks5://` local DNS leak → `socks5h://`) and `PD026` (`httpx` installed without `socksio` while SOCKS proxy is active).
+  - [**`weightsweep v0.7.0`**](https://github.com/haonan-ai/weightsweep/releases/tag/v0.7.0) (PyPI `0.7.0`): added Pixi/Rattler, Turborepo, `pipx`, and JetBrains caches.
+  - [**`dualbootdoc v0.9.0`**](https://github.com/haonan-ai/dualbootdoc/releases/tag/v0.9.0) (PyPI `0.9.0`, 27 rules): added `DB026` (forgotten `nomodeset`/`acpi=off` install boot flags) and `DB027` (`/etc/systemd/sleep.conf` disabled suspend/hibernate on laptops).
+- **Expanded Tier-1 Empirical Radar (`124 → 156` repos, Cycles 24–28)**:
+  - Live-benchmarked `rtk-ai/rtk` (`91.9k★`, `13.76 MB` musl binary: `ls -65.9%`, `git log -56.4%`, `git diff -32.4%`) and `sai2fast/zword v0.2.7` (`7.4k★`, `1.24M` LOC Rust / `8,540` tests: `0.7 ms` ELF inspect + `51.2 ms` cold decompile of stripped `/usr/bin/wc`, zero JVM).
+  - Caught major traps: `baidu/Unlimited-SVG` (`6.3k★`, paper-only shell: 11 files, 122 LOC Python, 97% PDF+GIF), `zhinea/tinydroid` (non-OSI commercial license + PostHog telemetry in CI builds), `mdiri-ai/SoduWork` & `alesha-pro/llm.asm` (non-OSI `LicenseRef-MITNC-1.0`), `nvdriver` (`412.8 MB` `reports/` incl. 5× `vmlinuz` + `53.75 MB` `kcore`), `21ar/open-ui` (`5.13 GB` with `2,475` `.mp4` videos), `rokartur/rscode` (`1.26 GB` dead history), `tangency-labs/solidcraft` (`2.91 GB` dead history), and `OpenHands` (`725 MB` dead history).
+  - Verified `gary23w/f-ck_data_brokers` (`637 passed, 456 subtests` in `31.1s`) and `vercel-labs/ui` (`9,502` tests, zero telemetry/bloat).
+- **Studio self-evolution**: Upgraded `verify_all_projects.py` to **9 repos / 13 live Chrome strict-CSP checks** (adding `crispdesk-live-ui`, `wblens` live `Sweep` tab, and automatic headless system Chrome fallback — full gate runs in **`6.67s`**), expanded 6-tool adversarial fuzzing, and hardened `studio.py` CDP error handling.
+
+---
+
 ## 2026-12-30 (Shift #7) — User-Driven `imedoc v0.14.0`, `wblens v0.3.0→v0.4.0`, 5 More PyPI Releases, & **124-Repo** Empirical Radar
 
 - **Closed real community feedback across Zhihu & Reddit (`imedoc` reached 6★ / 124 views)**:
