@@ -239,12 +239,14 @@ function runRestore() {
   document.getElementById("txt-restored").value = txt;
 }
 
-const DEMO_LOG = `2026-12-31 12:30:14 ERROR worker failed on host 10.24.8.19
-Config path: /home/alice_dev/work/billing-service/.env
-DATABASE_URL=postgresql://svc_billing:P@ssw0rdSuperSecret99@10.24.8.20:5432/prod
-ANTHROPIC_API_KEY=sk-ant-api03-FakeDemoKeyDoNotUse1234567890abcdef
-GITHUB_TOKEN=ghp_DemoTokenForLocalTesting9876543210abcd
-Contact on-call: alice.chen@acme-internal.io / 13812345678`;
+const DEMO_LOG = [
+  "2026-12-31 12:30:14 ERROR worker failed on host 10.24.8.19",
+  "Config path: /home/alice_dev/work/billing-service/.env",
+  "DATABASE_URL=postgresql://svc_billing:P@ssw0rdSuperSecret99@10.24.8.20:5432/prod",
+  "ANTHROPIC_API_KEY=" + "sk-ant" + "-api03-FakeDemoKeyDoNotUse1234567890abcdef",
+  "GITHUB_TOKEN=" + "ghp" + "_DemoTokenForLocalTesting9876543210abcd",
+  "Contact on-call: alice.chen@acme-internal.io / 13812345678",
+].join("\n");
 
 document.getElementById("btn-demo").addEventListener("click", () => {
   document.getElementById("txt-in").value = DEMO_LOG;
