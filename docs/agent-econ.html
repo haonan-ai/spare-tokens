@@ -160,11 +160,15 @@
 <div class="wrap">
   <div class="topbar">
     <div class="nav-links">
-      <a href="./index.html" id="nav-hub">&larr; spare-tokens 主页</a>
+      <a href="./index.html" id="nav-hub">&larr; 208 仓雷达主页</a>
       <span>·</span>
-      <a href="./vram-calc.html" id="nav-vram">显存 &amp; API 回本计算器</a>
+      <a href="./mcp-budget.html">MCP 上下文税</a>
       <span>·</span>
-      <a href="https://github.com/haonan-ai/spare-tokens" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="./vram-calc.html" id="nav-vram">显存回本计算器</a>
+      <span>·</span>
+      <a href="./vibe-gate.html">Vibe 门禁生成器</a>
+      <span>·</span>
+      <a href="https://github.com/haonan-ai/tokxray" target="_blank" rel="noopener noreferrer">tokxray CLI</a>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="pill-btn" id="btn-curr" type="button">USD ($)</button>
@@ -176,6 +180,10 @@
     <h1 id="hdr-title">Coding Agent Token 账单经济学 &amp; 本地 JSONL 会话 X 光剖析器</h1>
     <p id="hdr-sub">为什么同样写一个功能，有人花 $0.35，有人烧掉 $6.80？用交互曲线一眼看清多轮对话的 O(N²) 上下文二次方膨胀、Prompt Cache 击穿 10× 罚单与 Reasoning 隐性思考放大——并支持直接拖入本地 .jsonl 会话日志做 100% 离线 X 光体检。</p>
     <div class="privacy-pill" id="privacy-pill">严格离线安全策略 CSP: connect-src 'none' · 0 字节外发 · 可放心拖入真实会话日志</div>
+    <div class="formula-box" style="margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+      <span>终端自动扫本机 Claude Code / Codex / Cline / Gemini 日志与 MCP 税（零依赖 MIT）：<code>uvx tokxray xray</code> · <code>uvx tokxray mcp</code></span>
+      <a href="https://github.com/haonan-ai/tokxray" target="_blank" rel="noopener noreferrer"><strong>查看 tokxray v0.6.1 源码 &rarr;</strong></a>
+    </div>
   </header>
 
   <nav class="tabs" role="tablist">
