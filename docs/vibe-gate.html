@@ -187,7 +187,7 @@ function buildGateScript(stack, kind, active) {
 function buildFuzzTemplate(stack, kind) {
   if (stack === "python") {
     const extra = kind === "web"
-      ? '        # Verify XSS payload escaped and strict CSP header present\n        assert "<script>alert(1)</script>" not in rendered_html\n        assert "Content-Security-Policy" in rendered_html\n'
+      ? '        # Verify XSS payload escaped and strict CSP header present\n        assert "<script>alert(1)<" + "/script>" not in rendered_html\n        assert "Content-Security-Policy" in rendered_html\n'
       : (kind === "agent"
         ? '        # Verify fake credentials in input/env NEVER leak into serialized output\n        assert "HOSTILE-SECRET-999" not in output_text\n'
         : '        # Verify zero crash on binary NUL, symlink loop, and chmod 000 dir\n        assert result is not None\n');
