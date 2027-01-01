@@ -196,7 +196,7 @@ import os, tempfile, unittest
 from pathlib import Path
 
 BINARY_NUL = b"\\x00\\xff\\xfe{broken json\\n"
-XSS_PAYLOAD = "<script>alert(1)</script>"
+XSS_PAYLOAD = "<script>alert(1)<" + "/script>"
 
 class AdversarialFuzzTests(unittest.TestCase):
     def test_hostile_filesystem_and_boundary_inputs(self) -> None:
@@ -233,7 +233,7 @@ test("survives binary NUL, truncated JSON, symlink loops, and XSS payloads", () 
   try {
     fs.writeFileSync(path.join(dir, "bad.json"), Buffer.from([0x00, 0xff, 0x7b]));
     fs.writeFileSync(path.join(dir, "empty.json"), "{}");
-    // TODO: call your parser/renderer with dir & "<script>alert(1)</script>"
+    // TODO: call your parser/renderer with dir & "<script>alert(1)<" + "/script>"
     assert.ok(true);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -244,7 +244,7 @@ test("survives binary NUL, truncated JSON, symlink loops, and XSS payloads", () 
 // 1. Feed empty input, truncated UTF-8/JSON, and NUL (0x00) bytes -> must return typed error, never panic.
 // 2. Feed 5,000+ boundary duplicate/empty records -> verify dedup never drops valid turns on all-zero keys.
 // 3. Feed unreadable (chmod 000) path & symlink cycle -> must degrade cleanly without crashing.
-// 4. Inject "<script>alert(1)</script>" and fake secret token -> verify output escaping & redaction.`;
+// 4. Inject "<script>alert(1)<" + "/script>" and fake secret token -> verify output escaping & redaction.`;
 }
 
 function buildCriticPrompt(stack, kind) {
