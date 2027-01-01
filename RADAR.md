@@ -1,10 +1,10 @@
-# Tier-1 Empirical Open-Source Radar (190 Verified Repositories)
+# Tier-1 Empirical Open-Source Radar (202 Verified Repositories)
 
-> Auto-generated on `2026-12-31` from real local Ubuntu 24.04 x86_64 hands-on runs, binary teardowns, red-team tests, and source/license audits. Prefer interactive filtering? Open the [**Interactive Hub & Radar**](https://haonan-ai.github.io/spare-tokens/).
+> Auto-generated on `2027-01-01` from real local Ubuntu 24.04 x86_64 hands-on runs, binary teardowns, red-team tests, and source/license audits. Prefer interactive filtering? Open the [**Interactive Hub & Radar**](https://haonan-ai.github.io/spare-tokens/).
 
-- **Total Verified**: `190`
-- **Recommended (`VERIFIED_HIGH_VALUE`)**: `76`
-- **Verified With Caveats (`VERIFIED_WITH_CAVEATS`)**: `110`
+- **Total Verified**: `202`
+- **Recommended (`VERIFIED_HIGH_VALUE`)**: `80`
+- **Verified With Caveats (`VERIFIED_WITH_CAVEATS`)**: `118`
 - **Broken Claims / Archived**: `4`
 
 ## Broken Claims & Archived (4)
@@ -16,10 +16,18 @@
 | [`ruvnet/ruview`](https://github.com/ruvnet/RuView) | `2026-12-28` | `VERIFIED_BROKEN_CLAIMS` | MIT, 110.6k stars; claims real-time WiFi CSI spatial intelligence & vital signs. Direct source audit of 17,276-LOC main.rs (v2/crates/wifi-densepose-sensing-server/src/main.rs:14402-14470) confirmed Issue #2591: --embed binds --dataset to unused `let _ds_path` and feeds hard-coded `.sin()` waves, and --build-index indexes 20 hard-coded `.sin()` waves. Open hardware issues include #2522 (99.6% false-positive presence in empty room) and #2747 (plaintext WiFi password in CLI args). |
 | [`p-e-w/heretic`](https://github.com/p-e-w/heretic) | `2026-12-28` | `ARCHIVED_HIGH_QUALITY` | AGPL-3.0-or-later, 50.1k stars, v2.1.0; genuine 8,276-LOC Python LLM abliteration/ARA + Optuna + KL/BERT scorer toolkit with 6 unit test files and 10 model configs. CRITICAL CAVEAT: archived on 2026-11-28 after maintainer farewell (#601) and requires AGPL compliance + heavy transformers/bitsandbytes GPU stack. |
 
-## Verified With Caveats (110)
+## Verified With Caveats (118)
 
 | Repository | Tested | Status | Key Empirical Finding |
 | :--- | :---: | :---: | :--- |
+| [`whstudio123/chipcell`](https://github.com/whstudio123/ChipCell) | `2027-01-01` | `VERIFIED_WITH_CAVEATS` | GPL-3.0, 1.4k stars, 9.40MB git / 13.03MB HEAD; real ESP32-S31 single-chip LTE base station (77 C/H files incl. 4.22MB precomputed `main/waveform/dl.h`), but 0 automated test files and strictly restricted to authorized shielded RF labs. |
+| [`thom-heinrich/piratecontextprotocol`](https://github.com/thom-heinrich/piratecontextprotocol) | `2027-01-01` | `VERIFIED_WITH_CAVEATS` | MIT, 2.2k stars (Show HN #2), 40.22MB git / 49.92MB HEAD; real multi-platform Freebotter engineering (251 code files, 98 tests), but commits 33.11MB `desktop/models/blink.q4` weight directly into git history. |
+| [`qybaihe/skyphone`](https://github.com/qybaihe/skyphone) | `2027-01-01` | `VERIFIED_WITH_CAVEATS` | MIT, 1.4k stars, v0.3.5, 13.18MB git / 15.88MB HEAD; real Rust (`axum`/`cpal`/`opus`/`openh264`) CLI streaming Android screens (226 code files, 51 tests); caveats: includes 5.23MB preview fixture JSON and telemetry references in README. |
+| [`pingdotgg/t3os`](https://github.com/pingdotgg/t3os) | `2027-01-01` | `VERIFIED_WITH_CAVEATS` | MIT, 2.2k stars, 0.94MB headless Ubuntu 26.04 agent-fleet OS hacks; live local `uv run --no-project --with pytest pytest -q` passed 324 tests + 469 subtests (2 skipped) in 24.35s; caveats: explicitly early alpha and strictly for dedicated headless agent boxes, not personal desktops. |
+| [`emberian/swarmholler`](https://github.com/emberian/swarmholler) | `2027-01-01` | `VERIFIED_WITH_CAVEATS` | NO LICENSE (all rights reserved), 3.1k stars, 0.06MB compact Python SQLite FTS5 + BitTorrent piece retriever for offline book/paper catalogs; live local `unittest` passed 67 tests (22 skipped) in 1.35s; caveats: missing LICENSE file and shadow-library legal/compliance boundary. |
+| [`andrew-babo/gflow4ai`](https://github.com/andrew-babo/gflow4ai) | `2027-01-01` | `VERIFIED_WITH_CAVEATS` | MIT, 2.2k stars, 12.72MB git / 14.73MB HEAD; genuine TanStack Start/Vite Windows creative studio for Google Flow (305 TS files, 77 tests), but 77.2% of HEAD (11.37MB) is multilingual demo GIFs and wraps third-party consumer accounts. |
+| [`alisharjeell/buadive`](https://github.com/AliSharjeell/BUADive) | `2027-01-01` | `VERIFIED_WITH_CAVEATS` | MIT, 1.5k stars, 22.90MB git / 25.68MB HEAD; real 7-crate Rust edition-2024 cross-platform Computer-Use Agent (252 code files, 5.1MB, 23 tests), but commits a 16.89MB `assets/bua-dive-demo.gif` accounting for 74% of repo size. |
+| [`agentlylabs/openfactory`](https://github.com/AgentlyLabs/OpenFactory) | `2027-01-01` | `VERIFIED_WITH_CAVEATS` | MIT, 1.5k stars, v1.33.0 (`@agentlylabs/openfactory`, 99 `.mjs` + 72 `.md`, 41 tests); caveats: 4.17x dead git history bloat (89.46MB remote vs 21.44MB HEAD) and 91% of HEAD (19.53MB) is WebP/PNG marketing media. |
 | [`zhinea/tinydroid`](https://github.com/zhinea/tinydroid) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 3.7k★ NOASSERTION (v0.11.5, 103.7k LOC Rust, 287 #[test]): genuine single-process Android runtime, but TWO major red flags — (1) Non-OSI source-available license ('free for noncommercial use; business use needs a paid license'), (2) host/src/tally.rs sends crash/memory/FPS telemetry to us.i.posthog.com in official CI builds (use --no-stats); core/sqlite/sqlite3.c is 9.34 MB (42%). |
 | [`zheznanohana/nekodrop`](https://github.com/zheznanohana/nekodrop) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 6.4k★ GPL-2.0 (30.0 MB remote, 164.7k LOC Rust + 66.0k C++, 998 #[test]): real Windows native AirDrop/AWDL + Mutual Transfer Alliance stack; main community friction in top issues (#576/#735) is Wi-Fi NIC chipset discovery compatibility (e.g. MT7922). |
 | [`yetone/alma`](https://github.com/yetone/alma) | `2026-12-31` | `VERIFIED_WITH_CAVEATS` | 8.3k★ MIT (404.1 MB remote / 260.4 MB HEAD tree via Tree API, 9,279 .go + 1,012 .swift): multi-platform agent harness GUI; commits 41.5 MB duplicate NerdFont .ttf files across Android/iOS and 23 MB PNGs; 1,265 open issues (#650 64 tool schemas ~92.7k chars/turn, #670 prompt prefix invalidation). |
@@ -131,10 +139,14 @@
 | [`firecrawl/anydoc`](https://github.com/firecrawl/anydoc) | `2026-12-27` | `VERIFIED_WITH_CAVEATS` | MIT, 24.1k stars, v0.2.5; Rust PyO3 3.37MB manylinux wheel (8.26MB .so). Blazing fast read-only Markdown extraction (DOCX 0.15ms, XLSX 0.13ms, PPTX 0.18ms, 145KB CJK PDF 3.26ms, 36.8MB MaxRSS). Caveats verified live: silently drops DOCX w:ruby base text (#235), flattens 10^8->108 (#241), outputs raw Excel serial 46018 on [$-411]ge.m.d dates (#257), no local OCR (reject\|hosted), and PDF header/footer text bypasses NeedsOcrError. |
 | [`anefzaoui/misterdownloadmanager`](https://github.com/anefzaoui/misterdownloadmanager) | `2026-12-27` | `VERIFIED_WITH_CAVEATS` | GPL-3.0, 27.5k stars in 59 days, v0.6.1; unpacked 26.3MB amd64 .deb without sudo: real Rust ELF binaries (60MB GUI, 311KB CLI, 2.2MB MCP server, 1MB browser native-messaging host, Firefox .xpi). Caveats: 2.32GB git repo, HiDPI scaling issue on 1440p (#3959), Fedora RAR 7-Zip issue (#3951). |
 
-## Verified High Value (76)
+## Verified High Value (80)
 
 | Repository | Tested | Status | Key Empirical Finding |
 | :--- | :---: | :---: | :--- |
+| [`windysha/windroid`](https://github.com/WindySha/WinDroid) | `2027-01-01` | `VERIFIED_HIGH_VALUE` | GPL-3.0, 1.3k stars, 15.93MB git / 19.90MB HEAD (0.80x); genuine systems engineering running unmodified ARM64 Windows 10 Mobile natively on Android without root/VM via user-mode NT kernel (derived from PocketNT): 1,745 C/C++ files (15.2MB) and 298 test files. |
+| [`recompdev/tequila`](https://github.com/recompdev/tequila) | `2027-01-01` | `VERIFIED_HIGH_VALUE` | GPL-3.0, 3.1k stars, 86.74MB git / 166.95MB HEAD (0.52x); massive genuine Windows D3D12 compatibility runtime with 2,911 HLSL/source files (138.2MB), 166 tests, clean of copyrighted assets; NVIDIA RTX primary, AMD/Intel early support. |
+| [`colombo-77/trapman`](https://github.com/colombo-77/Trapman) | `2027-01-01` | `VERIFIED_HIGH_VALUE` | Apache-2.0, 1.4k stars, 0.55MB ultra-clean zero-dep Node.js honeypot maze for AI attack agents; live local `node --test test/*.test.js` passed 243/243 (0 failed) in 15.0s with zero npm install and 0.0MB media bloat. |
+| [`adaptyteam/paywall-expert`](https://github.com/adaptyteam/paywall-expert) | `2027-01-01` | `VERIFIED_HIGH_VALUE` | MIT, 1.3k stars, 0.03MB zero-dep Python 3.8+ quantitative paywall/pricing Agent Skill (`scripts/pw.py` 19.4KB + `benchmarks.json`); live CLI `compare`/`price` verified exact p-values, 95% CI, power sample sizes, and strict anti-hallucination rule forbidding LLM-invented numbers. |
 | [`xikhar/pixelcore`](https://github.com/xikhar/pixelcore) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 4.0k★ MIT 19.1 MB pixel art game/animation Agent Skill backed by 9.34 MB real JS + 9.42 MB gallery assets (429 blobs, clean git history). |
 | [`vercel-labs/ui`](https://github.com/vercel-labs/ui) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 9.4k★ Apache-2.0 (27.6 MB remote, 35.5 MB worktree, zero >1MB files, zero telemetry, 527.3k TS + 250.1k TSX, 9,502 tests): exceptionally clean agent UI behavior library. |
 | [`sherlock-project/sherlock`](https://github.com/sherlock-project/sherlock) | `2026-12-31` | `VERIFIED_HIGH_VALUE` | 124.8k★ MIT (1.5 MB worktree, 5.5k Python, 191 tests, zero bloat/telemetry): compact username OSINT CLI. |
