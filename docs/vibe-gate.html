@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none';">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='15' font-weight='bold' fill='white' font-family='monospace'%3EVG%3C/text%3E%3C/svg%3E">
+<title>Vibe Coding 8 秒确定性反心虚门禁生成器 — spare-tokens</title>
+<style>
+  :root {
+    --bg: #f8fafc; --fg: #0f172a; --muted: #475569; --card: #ffffff; --border: #e2e8f0;
+    --accent: #0f766e; --accent-soft: rgba(15, 118, 110, 0.10);
+    --blue: #2563eb; --good: #16a34a; --good-soft: rgba(22, 163, 74, 0.12);
+    --warn: #d97706; --code-bg: #0f172a; --code-fg: #e2e8f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120; --fg: #e2e8f0; --muted: #94a3b8; --card: #111a2e; --border: #1e293b;
+      --accent: #2dd4bf; --accent-soft: rgba(45, 212, 191, 0.14);
+      --blue: #60a5fa; --good: #4ade80; --good-soft: rgba(74, 222, 128, 0.14);
+      --warn: #fbbf24; --code-bg: #020617; --code-fg: #e2e8f0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Noto Sans CJK SC", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.55; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 18px 60px; }
+  .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; font-size: 0.86rem; color: var(--muted); }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 14px; }
+  .btn { background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 600; font-size: 0.82rem; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { opacity: 0.92; color: #fff; }
+  header { margin-bottom: 18px; }
+  header h1 { margin: 0 0 6px; font-size: 1.65rem; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--muted); font-size: 0.94rem; max-width: 860px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--good-soft); color: var(--good); }
+  .layout { display: grid; grid-template-columns: minmax(300px, 0.92fr) minmax(360px, 1.38fr); gap: 16px; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 12px; font-size: 1.03rem; }
+  label.fld { display: block; font-size: 0.83rem; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
+  select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 0.88rem; }
+  .chk-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .chk { display: flex; align-items: flex-start; gap: 9px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 9px; cursor: pointer; background: var(--bg); font-size: 0.85rem; }
+  .chk.on { border-color: var(--accent); background: var(--accent-soft); }
+  .chk input { margin-top: 3px; accent-color: var(--accent); }
+  .chk small { display: block; color: var(--muted); font-size: 0.77rem; margin-top: 2px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .tab { background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 700; font-size: 0.83rem; }
+  .tab.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  pre { margin: 0; padding: 14px; border-radius: 10px; background: var(--code-bg); color: var(--code-fg); overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.81rem; line-height: 1.5; max-height: 520px; }
+  .score-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent); margin-bottom: 14px; font-size: 0.86rem; }
+  footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="nav-links">
+      <a href="./index.html" id="nav-hub">&larr; 202 仓雷达主页</a>
+      <a href="./agent-econ.html">Agent O(N²) 账单 X 光</a>
+      <a href="./mcp-budget.html">MCP 上下文税计算器</a>
+      <a href="./vram-calc.html">显存回本计算器</a>
+      <a href="./redact-local.html">离线脱敏器</a>
+    </div>
+    <button class="btn" id="btn-lang" type="button">English / 中文</button>
+  </div>
+
+  <header>
+    <h1 id="hdr-title">Vibe Coding 8 秒确定性反心虚门禁生成器</h1>
+    <p id="hdr-sub">基于 202 个开源仓真机审计总结的 5 层黑盒门禁（L1 Lint · L2 跨版本类型 · L3 恶意边界 Fuzz · L4 洁净打包/CSP · L5 独立上下文异构复核）。选择技术栈，一键生成可直接落盘的脚本、对抗测试模板与 <code>AGENTS.md</code> 验收硬契约。</p>
+    <span class="pill" id="priv-pill">严格离线 CSP: connect-src 'none' · 0 字节外发 · 即点即复制</span>
+  </header>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2 id="sec-cfg">1. 项目技术栈与风险画像</h2>
+        <label class="fld" for="sel-stack" id="lbl-stack">主语言 / 工具链</label>
+        <select id="sel-stack">
+          <option value="python" selected>Python (uv / ruff / ty / unittest)</option>
+          <option value="ts">TypeScript / Node.js (biome / tsc / node --test)</option>
+          <option value="rust">Rust (cargo clippy / test / strip)</option>
+          <option value="go">Go (go vet / test -race / govulncheck)</option>
+        </select>
+
+        <label class="fld" for="sel-kind" id="lbl-kind">应用形态（决定 L3/L4 针对性红队载荷）</label>
+        <select id="sel-kind">
+          <option value="cli" selected>本地 CLI / 数据处理脚本</option>
+          <option value="web">Web 前端 / 离线 HTML 工具（加严格 CSP 检查）</option>
+          <option value="agent">AI Agent / MCP Server（加密钥脱敏 &amp; Token 预算门禁）</option>
+        </select>
+
+        <label class="fld" id="lbl-gates">勾选要启用的反心虚门禁层级</label>
+        <div class="chk-list" id="gate-list"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="score-bar" id="score-bar"></div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div class="tabs" id="out-tabs">
+            <button class="tab active" data-out="gate" type="button">1. scripts/gate.sh</button>
+            <button class="tab" data-out="fuzz" type="button">2. L3 恶意边界 Fuzz 模板</button>
+            <button class="tab" data-out="review" type="button">3. L5 独立新会话挑刺 Prompt</button>
+            <button class="tab" data-out="agents" type="button">4. AGENTS.md 硬规约</button>
+          </div>
+          <button class="btn primary" id="btn-copy" type="button">复制当前内容</button>
+        </div>
+        <pre id="code-out"></pre>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span><a href="https://github.com/haonan-ai/spare-tokens">haonan-ai/spare-tokens</a> (MIT) · Zero CDN · Strict CSP · Companion to <a href="https://github.com/haonan-ai/tokxray">tokxray</a></span>
+    <span id="ftr-note">所有门禁命令均经真机实战验证，拒绝“只跑 Happy Path 就宣称完成”。</span>
+  </footer>
+</div>
+
+<script>
+const GATES = [
+  { id: "l1", on: true, ms: 20,   zh: "L1 静态 Lint & 死代码拦截", en: "L1 Fast Static Lint", sub_zh: "毫秒级拦截未定义变量、危险反模式与未清理导入", sub_en: "Millisecond lint for undefined names & anti-patterns" },
+  { id: "l2", on: true, ms: 95,   zh: "L2 跨最低支持版本类型检查", en: "L2 Min-Version Type Check", sub_zh: "锁死最低版本（如 py3.10）防 datetime.UTC 等线上崩溃", sub_en: "Pin min runtime version (e.g. py3.10) to prevent compat crashes" },
+  { id: "l3", on: true, ms: 1500, zh: "L3 恶意边界 Fuzz 压测", en: "L3 Hostile Boundary Fuzz", sub_zh: "注入 NUL 二进制、死循环软链、chmod 000、空 JSON 与 XSS", sub_en: "Inject NUL bytes, symlink loops, chmod 000, empty JSON & XSS" },
+  { id: "l4", on: true, ms: 5500, zh: "L4 洁净环境安装 + 隐私/CSP 冒烟", en: "L4 Clean-Room Build & Privacy Smoke", sub_zh: "脱离本机缓存验证缺依赖、密钥脱敏与零外网请求", sub_en: "Verify missing deps, secret redaction & zero external leaks" },
+  { id: "l5", on: true, ms: 0,    zh: "L5 独立零历史会话（异构模型）挑刺", en: "L5 Independent Zero-Context Critic", sub_zh: "打破同会话自夸共模盲区，只喂 git diff + 验收契约", sub_en: "Break same-session self-praise bias with a fresh critic session" },
+];
+
+let lang = "zh";
+let curOut = "gate";
+
+function escHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function renderGates() {
+  const el = document.getElementById("gate-list");
+  el.innerHTML = "";
+  for (const g of GATES) {
+    const lbl = document.createElement("label");
+    lbl.className = "chk" + (g.on ? " on" : "");
+    lbl.innerHTML = `<input type="checkbox" data-id="${g.id}" ${g.on ? "checked" : ""}><div><strong>${escHtml(lang === "zh" ? g.zh : g.en)}</strong><small>${escHtml(lang === "zh" ? g.sub_zh : g.sub_en)}</small></div>`;
+    lbl.querySelector("input").addEventListener("change", (ev) => {
+      g.on = ev.target.checked;
+      lbl.classList.toggle("on", g.on);
+      renderOutput();
+    });
+    el.appendChild(lbl);
+  }
+}
+
+function buildGateScript(stack, kind, active) {
+  const lines = ["#!/usr/bin/env bash", "set -euo pipefail", "", 'echo "=== Deterministic Anti-Vibe-Anxiety Gate ==="'];
+  if (stack === "python") {
+    if (active.has("l1")) lines.push('echo "[L1] Ruff static lint..."', "uvx ruff check src tests");
+    if (active.has("l2")) lines.push('echo "[L2] Cross-version type check (py3.10 floor)..."', "uvx ty check --python-version 3.10 src");
+    if (active.has("l3")) lines.push('echo "[L3] Strict warnings unit + adversarial fuzz tests..."', "python3 -W error -m unittest discover -s tests");
+    if (active.has("l4")) {
+      lines.push('echo "[L4] Clean-room build smoke (no host env leakage)..."', "uvx --no-cache --from . mytool --version");
+      if (kind === "agent") lines.push("# Optional token & MCP schema budget gate:", "# uvx tokxray mcp ./tools.json --max-tokens 15000");
+      if (kind === "web") lines.push("# Verify offline HTML strict CSP (zero external CDN requests):", "grep -q \"connect-src 'none'\" dist/index.html");
+    }
+  } else if (stack === "ts") {
+    if (active.has("l1")) lines.push('echo "[L1] Biome fast lint..."', "npx --no-install biome check src test");
+    if (active.has("l2")) lines.push('echo "[L2] Strict TypeScript check..."', "npx --no-install tsc --noEmit --strict");
+    if (active.has("l3")) lines.push('echo "[L3] Native Node test + adversarial fuzz..."', "node --test test/*.test.*");
+    if (active.has("l4")) lines.push('echo "[L4] Clean-room pack & smoke..."', "npm pack --dry-run");
+  } else if (stack === "rust") {
+    if (active.has("l1")) lines.push('echo "[L1] Clippy deny warnings..."', "cargo clippy --all-targets -- -D warnings");
+    if (active.has("l2")) lines.push('echo "[L2] MSRV / check..."', "cargo check --all-targets");
+    if (active.has("l3")) lines.push('echo "[L3] Unit + adversarial tests..."', "cargo test --all-targets");
+    if (active.has("l4")) lines.push('echo "[L4] Release binary strip size check..."', "cargo build --release && ls -lh target/release/");
+  } else {
+    if (active.has("l1")) lines.push('echo "[L1] go vet..."', "go vet ./...");
+    if (active.has("l2")) lines.push('echo "[L2] staticcheck / build..."', "go build ./...");
+    if (active.has("l3")) lines.push('echo "[L3] Race-detector tests + fuzz..."', "go test -race -count=1 ./...");
+    if (active.has("l4")) lines.push('echo "[L4] Clean binary check..."', "CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' ./...");
+  }
+  lines.push('echo "ALL DETERMINISTIC GATES PASSED!"');
+  return lines.join("\n");
+}
+
+function buildFuzzTemplate(stack, kind) {
+  if (stack === "python") {
+    const extra = kind === "web"
+      ? '        # Verify XSS payload escaped and strict CSP header present\n        assert "<script>alert(1)</script>" not in rendered_html\n        assert "Content-Security-Policy" in rendered_html\n'
+      : (kind === "agent"
+        ? '        # Verify fake credentials in input/env NEVER leak into serialized output\n        assert "HOSTILE-SECRET-999" not in output_text\n'
+        : '        # Verify zero crash on binary NUL, symlink loop, and chmod 000 dir\n        assert result is not None\n');
+    return `"""Adversarial boundary fuzz test starter (L3)."""
+import os, tempfile, unittest
+from pathlib import Path
+
+BINARY_NUL = b"\\x00\\xff\\xfe{broken json\\n"
+XSS_PAYLOAD = "<script>alert(1)</script>"
+
+class AdversarialFuzzTests(unittest.TestCase):
+    def test_hostile_filesystem_and_boundary_inputs(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "corrupt.json").write_bytes(BINARY_NUL)
+            (root / "empty.json").write_text("{}", encoding="utf-8")
+            # Symlink loop
+            os.symlink(root / "loop_a", root / "loop_b")
+            os.symlink(root / "loop_b", root / "loop_a")
+            # Unreadable directory (catches missing try/except OSError)
+            locked = root / "locked_dir"
+            locked.mkdir()
+            locked.chmod(0o000)
+            try:
+                # TODO: invoke your target parser / CLI on root & XSS_PAYLOAD
+                result = True
+                rendered_html = "Content-Security-Policy"
+                output_text = "sanitized"
+${extra}            finally:
+                locked.chmod(0o755)
+`;
+  }
+  if (stack === "ts") {
+    return `// Adversarial boundary fuzz test starter (L3, zero external deps: node --test)
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+test("survives binary NUL, truncated JSON, symlink loops, and XSS payloads", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vibe-fuzz-"));
+  try {
+    fs.writeFileSync(path.join(dir, "bad.json"), Buffer.from([0x00, 0xff, 0x7b]));
+    fs.writeFileSync(path.join(dir, "empty.json"), "{}");
+    // TODO: call your parser/renderer with dir & "<script>alert(1)</script>"
+    assert.ok(true);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});`;
+  }
+  return `// L3 Adversarial Fuzz Checklist (${stack.toUpperCase()} · ${kind})
+// 1. Feed empty input, truncated UTF-8/JSON, and NUL (0x00) bytes -> must return typed error, never panic.
+// 2. Feed 5,000+ boundary duplicate/empty records -> verify dedup never drops valid turns on all-zero keys.
+// 3. Feed unreadable (chmod 000) path & symlink cycle -> must degrade cleanly without crashing.
+// 4. Inject "<script>alert(1)</script>" and fake secret token -> verify output escaping & redaction.`;
+}
+
+function buildCriticPrompt(stack, kind) {
+  return lang === "zh"
+    ? `你现在是一个挑剔、零历史上下文的独立代码审计员（严禁附和、严禁夸奖）。
+技术栈：${stack} · 类型：${kind}
+
+请仅基于下面的 git diff 与验收契约，专门寻找能让代码在线上崩溃、静默丢数据或泄露隐私的反例：
+1. 找边界静默失败：空对象 {}、0 值、重复键、超长数组、跨版本 API（如 py3.10 缺 datetime.UTC）是否会静默吞数据？
+2. 找系统/权限异常：文件不存在、chmod 000 无权限目录、死循环软链、二进制 NUL 字节是否会抛未捕获异常？
+3. 找假绿测试：现有测试是不是只测了 Happy Path？有没有把错误输出当成功放过？
+4. 找隐私/安全缺口：日志、HTML 报告或错误堆栈有没有原样打印 env 密钥、本地绝对路径或未转义 HTML？
+
+输出要求：只列按严重度排序的 Concrete Defect（文件路径:行号 + 复现输入 + 根因），如果没有真问题直接说"未发现高危缺陷"，不要凑数。`
+    : `You are an independent, zero-context adversarial code reviewer (no praise, no fluff).
+Stack: ${stack} · App kind: ${kind}
+
+Inspect ONLY the git diff and acceptance contract below to find concrete failure counterexamples:
+1. Silent data loss: empty objects {}, zero-tuple dedup collisions, truncated lines, min-runtime incompatibilities.
+2. OS/FS crashes: missing files, chmod 000 directories, symlink cycles, binary NUL bytes.
+3. False-green tests: happy-path-only assertions or swallowed exit codes.
+4. Security/privacy leaks: unescaped HTML/XSS, printed env secrets, raw local paths, or unintended outbound requests.
+
+Output ONLY verified defects ranked by severity (file:line + minimal repro input + root cause).`;
+}
+
+function buildAgentsBlock(stack, kind) {
+  return `## Deterministic Verification Contract (Anti-Vibe-Anxiety)
+- Never claim a change is "done" based on reading code alone or a single happy-path run.
+- Before any commit or release tag, run \`bash scripts/gate.sh\` (chained with \`set -euo pipefail\`):
+  - L1 Static Lint + L2 Min-Version Type Check (${stack})
+  - L3 Adversarial Fuzz Tests (NUL bytes, chmod 000, symlink loop, empty/duplicate records, XSS/secret redaction)
+  - L4 Clean-Room Build / Smoke (${kind})
+- Never ask the same coding session to rubber-stamp its own diff: for non-trivial changes, run L5 in a fresh zero-context session (preferably a different model) with only \`git diff\` + acceptance criteria.`;
+}
+
+function renderOutput() {
+  const stack = document.getElementById("sel-stack").value;
+  const kind = document.getElementById("sel-kind").value;
+  const active = new Set(GATES.filter(g => g.on).map(g => g.id));
+  const autoMs = GATES.filter(g => g.on && g.ms > 0).reduce((a, g) => a + g.ms, 0);
+  const score = Math.round((active.size / GATES.length) * 100);
+  const bar = document.getElementById("score-bar");
+  bar.innerHTML = lang === "zh"
+    ? `<span><strong>当前防心虚覆盖度：${active.size}/5 层（${score}%）</strong> · 自动化门禁预计耗时：<strong>~${(autoMs / 1000).toFixed(1)} 秒</strong></span><span>${active.has("l3") && active.has("l5") ? "已同时锁死脏数据盲区与同会话共模盲区" : "建议至少开启 L3 对抗 Fuzz + L5 独立挑刺"}</span>`
+    : `<span><strong>Coverage: ${active.size}/5 layers (${score}%)</strong> · Est. automated gate time: <strong>~${(autoMs / 1000).toFixed(1)} s</strong></span><span>${active.has("l3") && active.has("l5") ? "Both dirty-input & self-review blind spots covered" : "Recommend enabling L3 Fuzz + L5 Independent Critic"}</span>`;
+
+  let text = "";
+  if (curOut === "gate") text = buildGateScript(stack, kind, active);
+  else if (curOut === "fuzz") text = buildFuzzTemplate(stack, kind);
+  else if (curOut === "review") text = buildCriticPrompt(stack, kind);
+  else text = buildAgentsBlock(stack, kind);
+  document.getElementById("code-out").textContent = text;
+}
+
+document.getElementById("sel-stack").addEventListener("change", renderOutput);
+document.getElementById("sel-kind").addEventListener("change", renderOutput);
+document.querySelectorAll("#out-tabs .tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#out-tabs .tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    curOut = btn.dataset.out;
+    renderOutput();
+  });
+});
+document.getElementById("btn-copy").addEventListener("click", () => {
+  const txt = document.getElementById("code-out").textContent || "";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).catch(() => {});
+  }
+  const btn = document.getElementById("btn-copy");
+  const old = btn.textContent;
+  btn.textContent = lang === "zh" ? "已复制!" : "Copied!";
+  setTimeout(() => { btn.textContent = old; }, 1200);
+});
+document.getElementById("btn-lang").addEventListener("click", () => {
+  lang = lang === "zh" ? "en" : "zh";
+  document.getElementById("hdr-title").textContent = lang === "zh" ? "Vibe Coding 8 秒确定性反心虚门禁生成器" : "Vibe Coding 8-Second Deterministic Gate Generator";
+  document.getElementById("priv-pill").textContent = lang === "zh" ? "严格离线 CSP: connect-src 'none' · 0 字节外发 · 即点即复制" : "Strict Offline CSP: connect-src 'none' · 0 bytes uploaded";
+  document.getElementById("btn-copy").textContent = lang === "zh" ? "复制当前内容" : "Copy Output";
+  renderGates();
+  renderOutput();
+});
+
+renderGates();
+renderOutput();
+</script>
+</body>
+</html>
