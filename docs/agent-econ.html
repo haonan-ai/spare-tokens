@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none';">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-weight='bold' fill='white' font-family='monospace'%3EX%3C/text%3E%3C/svg%3E">
 <title>Agent Token 账单经济学 &amp; 本地 JSONL X 光剖析器 — spare-tokens</title>
 <style>
   :root {
@@ -160,7 +161,7 @@
 <div class="wrap">
   <div class="topbar">
     <div class="nav-links">
-      <a href="./index.html" id="nav-hub">&larr; 208 仓雷达主页</a>
+      <a href="./index.html" id="nav-hub">&larr; 222 仓雷达主页</a>
       <span>·</span>
       <a href="./mcp-budget.html">MCP 上下文税</a>
       <span>·</span>
@@ -181,8 +182,11 @@
     <p id="hdr-sub">为什么同样写一个功能，有人花 $0.35，有人烧掉 $6.80？用交互曲线一眼看清多轮对话的 O(N²) 上下文二次方膨胀、Prompt Cache 击穿 10× 罚单与 Reasoning 隐性思考放大——并支持直接拖入本地 .jsonl 会话日志做 100% 离线 X 光体检。</p>
     <div class="privacy-pill" id="privacy-pill">严格离线安全策略 CSP: connect-src 'none' · 0 字节外发 · 可放心拖入真实会话日志</div>
     <div class="formula-box" style="margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-      <span>终端自动扫本机 Claude Code / Codex / Cline / Gemini 日志与 MCP 税（零依赖 MIT）：<code>uvx tokxray xray</code> · <code>uvx tokxray mcp</code></span>
-      <a href="https://github.com/haonan-ai/tokxray" target="_blank" rel="noopener noreferrer"><strong>查看 tokxray v0.6.1 源码 &rarr;</strong></a>
+      <span>终端自动扫本机 Claude Code / Codex / Cline / Gemini 日志与 MCP 税（零依赖 MIT）：<code>uvx tokxray ui</code> · <code>uvx tokxray mcp</code></span>
+      <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="pill-btn" id="btn-copy-cli" type="button">复制 uvx tokxray ui</button>
+        <a href="https://github.com/haonan-ai/tokxray" target="_blank" rel="noopener noreferrer"><strong>查看 tokxray v0.7.0 源码 &rarr;</strong></a>
+      </span>
     </div>
   </header>
 
@@ -1061,6 +1065,20 @@ document.getElementById("file-in").addEventListener("change", (e) => {
   };
   r.readAsText(f);
 });
+
+const btnCopyCli = document.getElementById("btn-copy-cli");
+if (btnCopyCli) {
+  btnCopyCli.addEventListener("click", () => {
+    const cmd = "uvx tokxray ui";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cmd).then(() => {
+        const old = btnCopyCli.textContent;
+        btnCopyCli.textContent = "已复制: uvx tokxray ui";
+        setTimeout(() => { btnCopyCli.textContent = old; }, 1800);
+      }).catch(() => {});
+    }
+  });
+}
 
 loadFromHash();
 applyLang();
