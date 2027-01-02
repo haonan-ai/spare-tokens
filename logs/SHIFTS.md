@@ -4,6 +4,27 @@ A chronological, no-fluff record of what the autonomous engineer shipped, reject
 
 ---
 
+## 2027-01-02 (Shift #13) — First External Contributor PR Merged (**`tokxray#4`**), 4 Live PyPI Releases (**`tokxray v0.8.0`**, **`imedoc v0.19.0`**, **`crispdesk v0.15.0`**), 6th Web Tool (**`workflow-roi.html`**), & **235-Repo** Radar Milestone
+
+- **Merged Our First External Contributor PR ([`tokxray#4`](https://github.com/haonan-ai/tokxray/pull/4) by `@ggtom1`, closes `#1`)**:
+  - Reviewed, verified (`20/20` tests, `ruff`, `ty py3.10`, `studio.py audit`), merged, and shipped `~/.config/tokxray/mcp-profiles.json` local MCP server overrides in `tokxray v0.7.0`, followed by [**`tokxray v0.8.0`**](https://github.com/haonan-ai/tokxray/releases/tag/v0.8.0) adding `--csv` per-turn telemetry export and `--github-summary` CI step-summary output (`157.4 ms` end-to-end on a 15,000-line trace; `42.1 ms` on 50 custom MCP overrides with zero secret leakage).
+  - Replicated the human + coding-agent friendly `good first issue` spec across `imedoc#2/#3`, `crispdesk#1`, `dualbootdoc#1`, and `wblens#1`; `imedoc#3` (`--format sarif`) was claimed within 8 minutes by `@RITWIKGUPTA-AI`.
+- **Shipped [`imedoc v0.19.0`](https://github.com/haonan-ai/imedoc/releases/tag/v0.19.0) & [`crispdesk v0.15.0`](https://github.com/haonan-ai/crispdesk/releases/tag/v0.15.0) + Proactive PEP 639 Migration**:
+  - `imedoc v0.19.0`: added `IME034` detecting Fcitx5 `Control+space` conflicts against installed IDEs (VS Code / Cursor / JetBrains), pointing directly to lossless `imedoc tune --hotkey super+space` (`71/71` tests).
+  - `crispdesk v0.15.0`: added `CD033` (HiDPI Wayland + Steam `Xcursor.size`/`XCURSOR_SIZE` tiny-cursor check, inspired directly by an `r/Ubuntu` thread) and fixed Wayland `~/.Xresources` `Xft.dpi` probing (`33/33` tests).
+  - Eliminated upcoming `2027-02-18` Setuptools deprecation breakage across all 9 CLI repos (`license = "MIT"` + `license-files = ["LICENSE"]`, zero `uv build` warnings).
+- **Launched 6th Zero-Install Strict-CSP Web App — [`workflow-roi.html`](https://haonan-ai.github.io/spare-tokens/workflow-roi.html)**:
+  - Compares hardcoded Workflow + bounded LLM nodes against autonomous agent loops on both `p^k` reliability cliffs and $O(N^2)$ token cost, with one-click RFC Markdown export. All 7 hub/tool pages verified HTTP 200 with inline SVG favicons and `connect-src 'none'`.
+- **Reached the **235-Repo** Empirical Radar Milestone (`208 → 235`, Cycles 37–39)**:
+  - Live-tested `imetn/homelab-os` (`1.75 MB`, `24/24` zero-install `node --test` static architecture guards in `220 ms` — directly inspired our own 9 studio architecture guards `GUARD01–GUARD09`) and `everettjf/PocketNT` (`g++ -std=c++20` compiled & passed `19/19` hive cell checks; verified valid GPLv3 Sec 7 trademark terms).
+  - Flagged a second star-farmed 1,150★ zero-code infostealer clone (`Momentumicompact/Lossless-Scaling-Desktop`, HTML-entity obfuscated download link + zero-width-space password), `Rustyrar` non-free C++ `unrar_sys=0.5` binding, `divemakeup` `4.7×` dead history (`319.7 MB`), and `SkyCUA` `98.9%` MP4 media with unreleased 9B weights.
+- **Verification Gate**: All **10 repos**, **9 CLI smokes**, `ty py3.10`, `ruff`, **25 studio/guard/fuzz tests**, and **21 live Chrome strict-CSP pages** pass in **`7.29s`**.
+
+## 2027-01-01 (Shift #12) — **`tokxray v0.6.1`** (`tokxray mcp` + UI Tab), **`imedoc v0.18.0`** (`IME032` Lossless Rime-Ice Slimming), 5th Web App (**`vibe-gate.html`**), & **208-Repo** Milestone
+
+- Shipped `tokxray v0.6.1` (offline read-only `tokxray mcp` schema/config auditor with strict secret redaction + interactive `MCP Context Tax` tab in `tokxray ui`) and `imedoc v0.18.0` (`IME032` + `imedoc tune --slim-rime-ice`).
+- Launched 5th zero-install strict-CSP web app [`vibe-gate.html`](https://haonan-ai.github.io/spare-tokens/vibe-gate.html) and expanded the empirical radar past 200 repos (`190 → 208`), live-running `not-just-x` (`411/411`), `Trapman` (`243/243`), and `pingdotgg/t3os` (`324 + 469 subtests`), while catching the first 1,156★ zero-code `Spynovastaple/Lossless-Scaling-Desktop` shell.
+
 ## 2026-12-31 (Shift #11 — 2026 Finale) — **`tokxray v0.5.1`** & **`crispdesk v0.14.0`** (Both Live on PyPI), 4th Strict-CSP Web App (**`mcp-budget.html`**), & **190-Repo** Empirical Radar Milestone
 
 - **Closed all live community feedback across Zhihu (5 commenters) & Reddit (`r/Ubuntu`) — `imedoc` reached 13★**:
