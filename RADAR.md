@@ -1,10 +1,10 @@
-# Tier-1 Empirical Open-Source Radar (222 Verified Repositories)
+# Tier-1 Empirical Open-Source Radar (230 Verified Repositories)
 
 > Auto-generated on `2027-01-02` from real local Ubuntu 24.04 x86_64 hands-on runs, binary teardowns, red-team tests, and source/license audits. Prefer interactive filtering? Open the [**Interactive Hub & Radar**](https://haonan-ai.github.io/spare-tokens/).
 
-- **Total Verified**: `222`
+- **Total Verified**: `230`
 - **Recommended (`VERIFIED_HIGH_VALUE`)**: `86`
-- **Verified With Caveats (`VERIFIED_WITH_CAVEATS`)**: `130`
+- **Verified With Caveats (`VERIFIED_WITH_CAVEATS`)**: `138`
 - **Broken Claims / Archived**: `6`
 
 ## Broken Claims & Archived (6)
@@ -18,11 +18,12 @@
 | [`ruvnet/ruview`](https://github.com/ruvnet/RuView) | `2026-12-28` | `VERIFIED_BROKEN_CLAIMS` | MIT, 110.6k stars; claims real-time WiFi CSI spatial intelligence & vital signs. Direct source audit of 17,276-LOC main.rs (v2/crates/wifi-densepose-sensing-server/src/main.rs:14402-14470) confirmed Issue #2591: --embed binds --dataset to unused `let _ds_path` and feeds hard-coded `.sin()` waves, and --build-index indexes 20 hard-coded `.sin()` waves. Open hardware issues include #2522 (99.6% false-positive presence in empty room) and #2747 (plaintext WiFi password in CLI args). |
 | [`p-e-w/heretic`](https://github.com/p-e-w/heretic) | `2026-12-28` | `ARCHIVED_HIGH_QUALITY` | AGPL-3.0-or-later, 50.1k stars, v2.1.0; genuine 8,276-LOC Python LLM abliteration/ARA + Optuna + KL/BERT scorer toolkit with 6 unit test files and 10 model configs. CRITICAL CAVEAT: archived on 2026-11-28 after maintainer farewell (#601) and requires AGPL compliance + heavy transformers/bitsandbytes GPU stack. |
 
-## Verified With Caveats (130)
+## Verified With Caveats (138)
 
 | Repository | Tested | Status | Key Empirical Finding |
 | :--- | :---: | :---: | :--- |
 | [`yasirnoori/unslop-dashboard`](https://github.com/yasirnoori/unslop-dashboard) | `2027-01-02` | `VERIFIED_WITH_CAVEATS` | MIT, 1.4k stars, 4.54MB git / 4.98MB HEAD; Claude design skill repo where 98.4% of HEAD (4.90MB) is demo GIF/PNGs and total code is 1 file (2.1KB charts.js) + CSS/SKILL.md with 0 automated tests. |
+| [`xraymemory/shrooms.md`](https://github.com/xraymemory/shrooms.md) | `2027-01-02` | `VERIFIED_WITH_CAVEATS` | MIT, 1.2k stars, no releases, 0.32MB git / 0.82MB HEAD; viral novelty Markdown-only repo with 0.0KB source code and 0 tests. |
 | [`xirtus/mapsynth`](https://github.com/xirtus/Mapsynth) | `2027-01-02` | `VERIFIED_WITH_CAVEATS` | MPL-2.0, 1.5k stars, no releases yet, 27.32MB git / 26.81MB HEAD (1.0x); real Rust mathematical texture generator (127 code files, 2.11MB, 28 tests), though 89.4% of HEAD (23.96MB) consists of high-res PNG showcase images. |
 | [`web-casa/divemakeup`](https://github.com/web-casa/divemakeup) | `2027-01-02` | `VERIFIED_WITH_CAVEATS` | Apache-2.0, 1.6k stars, v0.12.0 (19 release assets); real Go codebase (1,039 code files, 16.03MB, 510 test files), but despite '~30 MB' pitch, remote git repo is 319.67MB (4.7x dead history over 67.75MB HEAD, with 50.28MB website screenshots). |
 | [`sujalx77/rustyrar`](https://github.com/Sujalx77/Rustyrar) | `2027-01-02` | `VERIFIED_WITH_CAVEATS` | MIT, 1.3k stars, 1.41MB git / 3.43MB HEAD (0.4x); 95 Rust/TS files (1.86MB) + 24 substantial core tests (124KB keep_intact.rs, quarantine/encoding_rs/chardetng), zero telemetry. Caveat from Cargo.toml audit: despite 'memory-safe Rust' marketing, RAR extraction relies on unrar + unrar_sys=0.5 (C++ RARLAB libunrar bindings with non-free unrar license restrictions). |
@@ -30,6 +31,13 @@
 | [`perfree/deskglaze`](https://github.com/perfree/deskglaze) | `2027-01-02` | `VERIFIED_WITH_CAVEATS` | MIT, 1.2k stars, v0.3.1, 29.35MB git / 13.44MB HEAD (2.2x); real Rust+TS Windows 10/11 dock & topbar customization app (180 code files, 6.22MB, 10 test files, 6.20MB media); Windows-only and modest test coverage. |
 | [`pandajs404/viewrs`](https://github.com/pandaJS404/ViewRS) | `2027-01-02` | `VERIFIED_WITH_CAVEATS` | MIT, 987 stars, v0.3.1 (18 cross-platform release assets), 13.43MB git / 6.74MB HEAD (2.0x); genuine Rust+GPUI image viewer (52 code files, 1.79MB), but ships with 0 automated test files. |
 | [`nassim-arifette/mobile-runner`](https://github.com/nassim-arifette/mobile-runner) | `2027-01-02` | `VERIFIED_WITH_CAVEATS` | Apache-2.0, 1.7k stars, 36.88MB git / 30.48MB HEAD (1.2x); real Rust codebase (312 code files, 3.04MB, 92 test files) for side-by-side Android/iOS agent testing, but 86.2% of HEAD (26.26MB) is demo MP4/GIF media. |
+| [`khang99kl/ai-pentest`](https://github.com/khang99kl/ai-pentest) | `2027-01-02` | `VERIFIED_WITH_CAVEATS` | NOASSERTION license, 1.3k stars, v3.4.2, ultra-compact 0.35MB git / 0.54MB HEAD; 33 Python/JS files (320.2KB) for web pentest automation, but ships with 0 automated test files and no standard OSI license. |
+| [`kdrcoding/bmw-headunit-carplay`](https://github.com/kdrcoding/bmw-headunit-carplay) | `2027-01-02` | `VERIFIED_WITH_CAVEATS` | GPL-3.0, 988 stars, v1.3.3, 5.26MB git / 1.69MB HEAD (3.1x dead history); niche Rust Windows installer for BMW NBT/CIC CarPlay (23 code files, 655.2KB), Windows-only with 0 automated test files. |
+| [`cihataykas/talktofit-3d-exercises`](https://github.com/cihataykas/talktofit-3d-exercises) | `2027-01-02` | `VERIFIED_WITH_CAVEATS` | MIT, 1.9k stars, v2.7.1, 105.19MB git / 302.12MB HEAD; legitimate 3D fitness exercise viewer (91 code files, 811.9KB, 8 tests), but 99.3% of HEAD (299.96MB) is bundled 3D media assets. |
+| [`brocketdesign/cat-cursor`](https://github.com/brocketdesign/cat-cursor) | `2027-01-02` | `VERIFIED_WITH_CAVEATS` | NONE license (all rights reserved), 1.9k stars, v1.4, 6.37MB git / 4.07MB HEAD (1.6x); playful macOS animated cursor utility (30 Swift files, 327.5KB, 1 test, 3.47MB media), lacks any open-source license. |
+| [`angelydapeely56/mystify`](https://github.com/Angelydapeely56/Mystify) | `2027-01-02` | `VERIFIED_WITH_CAVEATS` | MIT, 1.2k stars, v0.10.7, 23.00MB git / 24.98MB HEAD (0.9x); real Rust Windows Spotify desktop client (294 code files, 6.46MB, 14.69MB media), Windows-only with light test coverage (4 test files). |
+| [`affpapa/kaban`](https://github.com/AffPapa/Kaban) | `2027-01-02` | `VERIFIED_WITH_CAVEATS` | MIT, 1.3k stars, v1.2.1, 13.11MB git / 14.34MB HEAD (0.9x); genuine Swift/WebKit multi-profile macOS browser (581 code files, 8.29MB), but macOS-only with light automated test coverage (6 test files). |
+| [`achimala/superdream`](https://github.com/achimala/superdream) | `2027-01-02` | `VERIFIED_WITH_CAVEATS` | NOASSERTION license, 970 stars, graphics-v2, 27.68MB git / 60.00MB HEAD (0.5x); substantial iOS game emulator codebase (883 Swift/C++ files, 14.54MB, 30 tests, 22.49MB assets), but lacks standard OSI license. |
 | [`accio-org/skycua`](https://github.com/Accio-org/SkyCUA) | `2027-01-02` | `VERIFIED_WITH_CAVEATS` | Apache-2.0, 1.3k stars, no releases, 77.19MB git / 84.95MB HEAD; 98.9% of HEAD (84.01MB) is MP4 demo videos vs 668.1KB Python code (72 files, 6 tests), and Issue #21 confirms SkyCUA-9B model weights are not yet released. |
 | [`whstudio123/chipcell`](https://github.com/whstudio123/ChipCell) | `2027-01-01` | `VERIFIED_WITH_CAVEATS` | GPL-3.0, 1.4k stars, 9.40MB git / 13.03MB HEAD; real ESP32-S31 single-chip LTE base station (77 C/H files incl. 4.22MB precomputed `main/waveform/dl.h`), but 0 automated test files and strictly restricted to authorized shielded RF labs. |
 | [`thom-heinrich/piratecontextprotocol`](https://github.com/thom-heinrich/piratecontextprotocol) | `2027-01-01` | `VERIFIED_WITH_CAVEATS` | MIT, 2.2k stars (Show HN #2), 40.22MB git / 49.92MB HEAD; real multi-platform Freebotter engineering (251 code files, 98 tests), but commits 33.11MB `desktop/models/blink.q4` weight directly into git history. |
