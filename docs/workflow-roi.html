@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none';">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='15' font-weight='bold' fill='white' font-family='monospace'%3EW%3C/text%3E%3C/svg%3E">
+<title>自主 Agent vs 硬编码 Workflow 架构账本与可靠性计算器 — spare-tokens</title>
+<style>
+  :root {
+    --bg: #f8fafc; --fg: #0f172a; --muted: #475569; --card: #ffffff; --border: #e2e8f0;
+    --accent: #0f766e; --accent-soft: rgba(15, 118, 110, 0.10);
+    --blue: #2563eb; --good: #16a34a; --good-soft: rgba(22, 163, 74, 0.12);
+    --warn: #d97706; --warn-soft: rgba(217, 119, 6, 0.13);
+    --bad: #dc2626; --bad-soft: rgba(220, 38, 38, 0.12);
+    --grid: #e2e8f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120; --fg: #e2e8f0; --muted: #94a3b8; --card: #111a2e; --border: #1e293b;
+      --accent: #2dd4bf; --accent-soft: rgba(45, 212, 191, 0.14);
+      --blue: #60a5fa; --good: #4ade80; --good-soft: rgba(74, 222, 128, 0.14);
+      --warn: #fbbf24; --warn-soft: rgba(251, 191, 36, 0.15);
+      --bad: #f87171; --bad-soft: rgba(248, 113, 113, 0.16);
+      --grid: #1e293b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Noto Sans CJK SC", "PingFang SC", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.55; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 18px 60px; }
+  .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; font-size: 0.86rem; color: var(--muted); }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .pill-btn { background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 600; font-size: 0.82rem; }
+  .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .pill-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .pill-btn.primary:hover { opacity: 0.92; color: #fff; }
+  header { margin-bottom: 18px; }
+  header h1 { margin: 0 0 6px; font-size: 1.66rem; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--muted); font-size: 0.94rem; max-width: 860px; }
+  .privacy-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--good-soft); color: var(--good); }
+  .cli-banner { margin-top: 10px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.84rem; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kpi .lbl { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  .kpi .val { font-size: 1.52rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .kpi .sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+  .kpi.good .val { color: var(--good); }
+  .kpi.bad .val { color: var(--bad); }
+  .kpi.warn .val { color: var(--warn); }
+  .layout-2 { display: grid; grid-template-columns: minmax(310px, 390px) 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 860px) { .layout-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 1.04rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ctrl { margin-bottom: 12px; }
+  .ctrl-head { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; }
+  .ctrl-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); font-weight: 700; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 0.86rem; }
+  .svg-box svg { width: 100%; height: auto; display: block; }
+  .verdict-box { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.9rem; margin-bottom: 12px; }
+  .verdict-box.wf { background: var(--good-soft); border-color: var(--good); }
+  .verdict-box.hybrid { background: var(--warn-soft); border-color: var(--warn); }
+  .verdict-box.agent { background: var(--accent-soft); border-color: var(--accent); }
+  textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+  footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="nav-links">
+      <a href="./index.html">&larr; 230 仓雷达主页</a>
+      <a href="./agent-econ.html">Agent O(N²) 账单</a>
+      <a href="./mcp-budget.html">MCP 上下文税</a>
+      <a href="./vibe-gate.html">Vibe 门禁生成器</a>
+      <a href="./vram-calc.html">显存回本计算器</a>
+      <a href="./redact-local.html">离线脱敏器</a>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="pill-btn" id="btn-fx" type="button">USD ($)</button>
+      <button class="pill-btn primary" id="btn-copy-md" type="button">复制架构评审 Markdown</button>
+    </div>
+  </div>
+
+  <header>
+    <h1>自主 Agent vs 硬编码 Workflow · 可靠性与 O(N²) 架构账本</h1>
+    <p>立项或上线前 10 秒算清两笔数学账：<strong>可靠性乘法断崖 (p^k)</strong> 与 <strong>多轮上下文 O(N²) 复利账单</strong>。用滑块直接对比「硬骨架 Workflow + 受限 LLM 节点」与「全自主循环 Agent」，一键导出 Markdown 架构评审单。</p>
+    <span class="privacy-pill">严格离线 CSP: connect-src 'none' · 0 字节外发 · 100% 本地实时运算</span>
+    <div class="cli-banner">
+      <span>想用真实 Claude Code / Codex / Cline / Gemini 会话日志核账？终端零安装直跑：<code>uvx tokxray ui</code> · <code>uvx tokxray mcp</code></span>
+      <a href="https://github.com/haonan-ai/tokxray" target="_blank" rel="noopener noreferrer"><strong>查看 tokxray 开源 CLI &rarr;</strong></a>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi good">
+      <div class="lbl">硬骨架 Workflow 一次跑通率</div>
+      <div class="val" id="k-wf-rel">-</div>
+      <div class="sub" id="k-wf-rel-sub">-</div>
+    </div>
+    <div class="kpi bad">
+      <div class="lbl">全自主 Agent 一次跑通率</div>
+      <div class="val" id="k-ag-rel">-</div>
+      <div class="sub" id="k-ag-rel-sub">-</div>
+    </div>
+    <div class="kpi warn">
+      <div class="lbl">单任务 API 成本剪刀差</div>
+      <div class="val" id="k-ratio">-</div>
+      <div class="sub" id="k-ratio-sub">-</div>
+    </div>
+    <div class="kpi good">
+      <div class="lbl">切回硬骨架每月立省</div>
+      <div class="val" id="k-save">-</div>
+      <div class="sub" id="k-save-sub">-</div>
+    </div>
+  </div>
+
+  <div class="layout-2">
+    <div class="card">
+      <h2>
+        <span>架构与业务参数</span>
+        <span style="display:flex;gap:6px;">
+          <button class="pill-btn" id="pre-prod" type="button">高频生产</button>
+          <button class="pill-btn" id="pre-coding" type="button">复杂研发</button>
+          <button class="pill-btn" id="pre-explore" type="button">探索原型</button>
+        </span>
+      </h2>
+
+      <div class="ctrl">
+        <div class="ctrl-head"><span>模型定价档位</span></div>
+        <select id="sel-tier">
+          <option value="sonnet">主力编码档（$3.00 / $0.30 / $15.00，如 Sonnet / Pro）</option>
+          <option value="opus">旗舰强推理档（$10.00 / $1.00 / $30.00，如 Opus）</option>
+          <option value="budget">平价高速档（$0.30 / $0.03 / $1.20，如 DeepSeek / Flash）</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-head"><span>模型单步决策成功率 p</span><span class="ctrl-val" id="v-p">95%</span></div>
+        <input type="range" id="r-p" min="85" max="99" step="1" value="95">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-head"><span>自主 Agent 自由决策步数 k</span><span class="ctrl-val" id="v-k">30 步</span></div>
+        <input type="range" id="r-k" min="6" max="60" step="1" value="30">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-head"><span>硬骨架 Workflow 保留的受限 LLM 节点数</span><span class="ctrl-val" id="v-nodes">4 节点</span></div>
+        <input type="range" id="r-nodes" min="1" max="10" step="1" value="4">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-head"><span>自主 Agent 挂载的系统提示 + MCP 底噪</span><span class="ctrl-val" id="v-sys">36,000 tok</span></div>
+        <input type="range" id="r-sys" min="6000" max="80000" step="2000" value="36000">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-head"><span>自主循环每轮新增工具输出 Δ</span><span class="ctrl-val" id="v-delta">3,500 tok</span></div>
+        <input type="range" id="r-delta" min="500" max="10000" step="250" value="3500">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-head"><span>单次长循环 Prompt Cache 击穿次数</span><span class="ctrl-val" id="v-breaks">2 次</span></div>
+        <input type="range" id="r-breaks" min="0" max="8" step="1" value="2">
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-head"><span>月度任务执行量</span><span class="ctrl-val" id="v-vol">220 次/月</span></div>
+        <input type="range" id="r-vol" min="20" max="2000" step="20" value="220">
+      </div>
+    </div>
+
+    <div>
+      <div id="verdict" class="verdict-box wf">正在计算架构建议...</div>
+
+      <div class="card">
+        <h2>① 端到端一次跑通率断崖对比 (p^k)</h2>
+        <div class="svg-box" id="svg-rel"></div>
+      </div>
+
+      <div class="card">
+        <h2>② 单任务 O(N²) 成本对比（硬骨架 Workflow vs 全自主循环）</h2>
+        <div class="svg-box" id="svg-cost"></div>
+      </div>
+
+      <div class="card">
+        <h2>③ 可直接贴进立项评审 / RFC 的确定性 Markdown 摘要</h2>
+        <textarea id="md-out" rows="7" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>MIT 开源零追踪 · 属于 <a href="https://github.com/haonan-ai/spare-tokens" target="_blank" rel="noopener noreferrer">haonan-ai/spare-tokens</a></span>
+    <span>实测日志验证：<code>uvx tokxray ui</code></span>
+  </footer>
+</div>
+
+<script>
+const TIERS = {
+  sonnet: { name: "Sonnet/Pro ($3/$0.30/$15)", inp: 3.0, cache: 0.30, write: 3.75, out: 15.0 },
+  opus:   { name: "Opus 旗舰 ($10/$1.00/$30)", inp: 10.0, cache: 1.00, write: 12.5, out: 30.0 },
+  budget: { name: "DeepSeek/Flash ($0.30/$0.03/$1.20)", inp: 0.30, cache: 0.03, write: 0.375, out: 1.20 }
+};
+const FX = 7.25;
+let currency = "USD";
+
+function fmtMoney(usd) {
+  if (currency === "CNY") return "¥" + (usd * FX).toFixed(usd * FX >= 100 ? 0 : 2);
+  return "$" + usd.toFixed(usd >= 100 ? 0 : 2);
+}
+
+function simLoop(turns, sysTok, deltaTok, hitRate, breaks, visOut, reasMult, tier) {
+  let ctx = sysTok;
+  let billedIn = 0;
+  let cost = 0;
+  const breakSet = new Set();
+  if (breaks > 0) {
+    const step = Math.max(1, Math.floor(turns / (breaks + 1)));
+    for (let b = 1; b <= breaks; b++) breakSet.add(Math.min(turns, b * step));
+  }
+  for (let t = 1; t <= turns; t++) {
+    const effHit = (t === 1 || breakSet.has(t)) ? 0.0 : hitRate;
+    const cached = Math.round(ctx * effHit);
+    const uncached = Math.max(0, ctx - cached);
+    const outTok = Math.round(visOut * (1 + reasMult));
+    billedIn += ctx;
+    cost += (cached / 1e6) * tier.cache + (uncached / 1e6) * (t === 1 || breakSet.has(t) ? tier.write : tier.inp) + (outTok / 1e6) * tier.out;
+    ctx += deltaTok + visOut;
+  }
+  return { cost, billedIn };
+}
+
+function render() {
+  const tier = TIERS[document.getElementById("sel-tier").value];
+  const p = Number(document.getElementById("r-p").value) / 100;
+  const k = Number(document.getElementById("r-k").value);
+  const nodes = Number(document.getElementById("r-nodes").value);
+  const sysTok = Number(document.getElementById("r-sys").value);
+  const deltaTok = Number(document.getElementById("r-delta").value);
+  const breaks = Number(document.getElementById("r-breaks").value);
+  const vol = Number(document.getElementById("r-vol").value);
+
+  document.getElementById("v-p").textContent = Math.round(p * 100) + "%";
+  document.getElementById("v-k").textContent = k + " 步";
+  document.getElementById("v-nodes").textContent = nodes + " 节点";
+  document.getElementById("v-sys").textContent = sysTok.toLocaleString() + " tok";
+  document.getElementById("v-delta").textContent = deltaTok.toLocaleString() + " tok";
+  document.getElementById("v-breaks").textContent = breaks + " 次";
+  document.getElementById("v-vol").textContent = vol + " 次/月";
+
+  const relWf = Math.pow(p, nodes) * 100;
+  const relAg = Math.pow(p, k) * 100;
+  const wfOne = simLoop(3, 4000, 1200, 0.88, 0, 500, 1.5, tier);
+  const wfCost = wfOne.cost * nodes;
+  const wfIn = wfOne.billedIn * nodes;
+  const agClean = simLoop(k, Math.min(14000, sysTok), Math.round(deltaTok * 0.72), 0.92, 0, 600, 2.0, tier);
+  const agBloat = simLoop(k, sysTok, deltaTok, 0.80, breaks, 600, 2.5, tier);
+
+  const ratio = agBloat.cost / Math.max(0.0001, wfCost);
+  const saveMonth = Math.max(0, (agBloat.cost - wfCost) * vol);
+  const savePct = agBloat.cost > 0 ? ((agBloat.cost - wfCost) / agBloat.cost) * 100 : 0;
+
+  document.getElementById("k-wf-rel").textContent = relWf.toFixed(1) + "%";
+  document.getElementById("k-wf-rel-sub").textContent = `${nodes} 个受限 LLM 节点 (p^${nodes})`;
+  document.getElementById("k-ag-rel").textContent = relAg.toFixed(1) + "%";
+  document.getElementById("k-ag-rel-sub").textContent = `${k} 步自由循环 (p^${k})，相差 ${(relWf - relAg).toFixed(1)} 个百分点`;
+  document.getElementById("k-ratio").textContent = ratio.toFixed(1) + "×";
+  document.getElementById("k-ratio-sub").textContent = `Workflow ${fmtMoney(wfCost)} vs 自主循环 ${fmtMoney(agBloat.cost)}`;
+  document.getElementById("k-save").textContent = fmtMoney(saveMonth) + "/月";
+  document.getElementById("k-save-sub").textContent = `按 ${vol} 次/月计，成本直降 ${savePct.toFixed(1)}%`;
+
+  const vbox = document.getElementById("verdict");
+  if (relAg < 50 || ratio >= 4.0) {
+    vbox.className = "verdict-box wf";
+    vbox.innerHTML = `<strong>强烈建议「硬编码骨架 Workflow + ${nodes} 个受限 LLM 节点」</strong>：全自主 ${k} 步循环一次跑通率仅 <b>${relAg.toFixed(1)}%</b> 且单次成本放大 <b>${ratio.toFixed(1)}×</b>；将确定性步骤写回代码可每月省下 <b>${fmtMoney(saveMonth)}</b>（-${savePct.toFixed(1)}%）。`;
+  } else if (relAg < 75) {
+    vbox.className = "verdict-box hybrid";
+    vbox.innerHTML = `<strong>建议「混合架构（硬校验门禁 + 有界子循环）」</strong>：自主循环成功率 <b>${relAg.toFixed(1)}%</b> 尚可接受但存在漂移风险，务必为每轮设置硬预算/步数熔断与独立会话复核。`;
+  } else {
+    vbox.className = "verdict-box agent";
+    vbox.innerHTML = `<strong>适合探索型自主 Agent</strong>：当前步数少（${k} 步）、单步精度高，但上生产前仍建议用 <code>uvx tokxray xray</code> 监控真实缓存命中率与 O(N²) 放大倍数。`;
+  }
+
+  // SVG 1: Reliability cliff
+  const W = 560, H = 190, padL = 42, padR = 16, padT = 16, padB = 28;
+  const maxK = Math.max(32, k);
+  const xOf = (step) => padL + ((step - 1) / (maxK - 1)) * (W - padL - padR);
+  const yOf = (pct) => padT + ((100 - pct) / 100) * (H - padT - padB);
+  let pts = [];
+  for (let s = 1; s <= maxK; s++) pts.push(`${xOf(s).toFixed(1)},${yOf(Math.pow(p, s) * 100).toFixed(1)}`);
+  const xWf = xOf(nodes), yWf = yOf(relWf);
+  const xAg = xOf(k), yAg = yOf(relAg);
+  document.getElementById("svg-rel").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Reliability curve">
+      <line x1="${padL}" y1="${yOf(50)}" x2="${W-padR}" y2="${yOf(50)}" stroke="var(--grid)" stroke-dasharray="4 4"/>
+      <text x="${padL-6}" y="${yOf(100)+4}" text-anchor="end" font-size="10" fill="var(--muted)">100%</text>
+      <text x="${padL-6}" y="${yOf(50)+4}" text-anchor="end" font-size="10" fill="var(--muted)">50%</text>
+      <text x="${padL-6}" y="${yOf(0)+4}" text-anchor="end" font-size="10" fill="var(--muted)">0%</text>
+      <polyline fill="none" stroke="var(--blue)" stroke-width="2.6" points="${pts.join(" ")}"/>
+      <circle cx="${xWf}" cy="${yWf}" r="5.5" fill="var(--good)"/>
+      <text x="${Math.min(W-130, xWf+8)}" y="${Math.max(20, yWf-8)}" font-size="11" font-weight="700" fill="var(--good)">Workflow ${nodes}步: ${relWf.toFixed(1)}%</text>
+      <circle cx="${xAg}" cy="${yAg}" r="5.5" fill="var(--bad)"/>
+      <text x="${Math.max(padL+8, xAg-115)}" y="${Math.max(22, yAg-10)}" font-size="11" font-weight="700" fill="var(--bad)">自主 ${k}步: ${relAg.toFixed(1)}%</text>
+      <text x="${W/2}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="var(--muted)">独立 LLM 决策步数 k（当前单步成功率 p=${Math.round(p*100)}%）</text>
+    </svg>`;
+
+  // SVG 2: Cost bar chart
+  const rows = [
+    { lbl: `Workflow (${nodes}节点)`, cost: wfCost, inp: wfIn, col: "var(--good)" },
+    { lbl: `理想自主 (${k}步/0击穿)`, cost: agClean.cost, inp: agClean.billedIn, col: "var(--warn)" },
+    { lbl: `线上自主 (${k}步/${breaks}击穿)`, cost: agBloat.cost, inp: agBloat.billedIn, col: "var(--bad)" }
+  ];
+  const maxC = Math.max(0.1, ...rows.map(r => r.cost));
+  const barsHtml = rows.map((r, i) => {
+    const y = 16 + i * 44;
+    const bw = Math.max(6, (r.cost / maxC) * 320);
+    return `
+      <text x="4" y="${y+16}" font-size="11.5" font-weight="600" fill="var(--fg)">${r.lbl}</text>
+      <rect x="165" y="${y+3}" width="${bw.toFixed(1)}" height="20" rx="5" fill="${r.col}"/>
+      <text x="${(172+bw).toFixed(1)}" y="${y+17}" font-size="11" font-weight="700" fill="var(--fg)">${fmtMoney(r.cost)} (${Math.round(r.inp/1000).toLocaleString()}k in)</text>
+    `;
+  }).join("");
+  document.getElementById("svg-cost").innerHTML = `<svg viewBox="0 0 600 152" role="img" aria-label="Cost comparison">${barsHtml}</svg>`;
+
+  // Markdown summary
+  document.getElementById("md-out").value = [
+    `### Agent vs Workflow 架构评审量化对比（模型档位：${tier.name}）`,
+    `| 方案 | LLM 决策步数 | 一次跑通率 (p=${Math.round(p*100)}%) | 单次计费输入 | 单次成本 | 月度预算 (${vol}次/月) |`,
+    `| :--- | :---: | :---: | :---: | :---: | :---: |`,
+    `| **硬骨架 Workflow + 受限节点** | ${nodes} 节点 | **${relWf.toFixed(1)}%** | ${Math.round(wfIn/1000).toLocaleString()}k | **${fmtMoney(wfCost)}** | **${fmtMoney(wfCost * vol)}** |`,
+    `| 理想自主 Agent (0 击穿) | ${k} 步 | ${relAg.toFixed(1)}% | ${Math.round(agClean.billedIn/1000).toLocaleString()}k | ${fmtMoney(agClean.cost)} | ${fmtMoney(agClean.cost * vol)} |`,
+    `| 常见自主 Agent (${breaks} 次击穿) | ${k} 步 | ${relAg.toFixed(1)}% | ${Math.round(agBloat.billedIn/1000).toLocaleString()}k | ${fmtMoney(agBloat.cost)} (${ratio.toFixed(1)}×) | ${fmtMoney(agBloat.cost * vol)} |`,
+    ``,
+    `> 结论：硬骨架拆分可提升一次跑通率 **+${(relWf - relAg).toFixed(1)}pp**，每月预计节省 **${fmtMoney(saveMonth)} (-${savePct.toFixed(1)}%)**。`
+  ].join("\n");
+}
+
+["sel-tier","r-p","r-k","r-nodes","r-sys","r-delta","r-breaks","r-vol"].forEach(id => {
+  document.getElementById(id).addEventListener("input", render);
+  document.getElementById(id).addEventListener("change", render);
+});
+document.getElementById("btn-fx").addEventListener("click", () => {
+  currency = currency === "USD" ? "CNY" : "USD";
+  document.getElementById("btn-fx").textContent = currency === "USD" ? "USD ($)" : "CNY (¥)";
+  render();
+});
+document.getElementById("btn-copy-md").addEventListener("click", () => {
+  const txt = document.getElementById("md-out").value;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      const btn = document.getElementById("btn-copy-md");
+      const old = btn.textContent;
+      btn.textContent = "已复制 Markdown!";
+      setTimeout(() => { btn.textContent = old; }, 1600);
+    }).catch(() => {});
+  }
+});
+document.getElementById("pre-prod").addEventListener("click", () => {
+  document.getElementById("r-p").value = 95; document.getElementById("r-k").value = 30;
+  document.getElementById("r-nodes").value = 4; document.getElementById("r-sys").value = 36000;
+  document.getElementById("r-delta").value = 3500; document.getElementById("r-breaks").value = 2;
+  document.getElementById("r-vol").value = 500; render();
+});
+document.getElementById("pre-coding").addEventListener("click", () => {
+  document.getElementById("r-p").value = 93; document.getElementById("r-k").value = 40;
+  document.getElementById("r-nodes").value = 5; document.getElementById("r-sys").value = 44000;
+  document.getElementById("r-delta").value = 4000; document.getElementById("r-breaks").value = 3;
+  document.getElementById("r-vol").value = 220; render();
+});
+document.getElementById("pre-explore").addEventListener("click", () => {
+  document.getElementById("r-p").value = 96; document.getElementById("r-k").value = 10;
+  document.getElementById("r-nodes").value = 3; document.getElementById("r-sys").value = 14000;
+  document.getElementById("r-delta").value = 2000; document.getElementById("r-breaks").value = 0;
+  document.getElementById("r-vol").value = 60; render();
+});
+render();
+</script>
+</body>
+</html>
